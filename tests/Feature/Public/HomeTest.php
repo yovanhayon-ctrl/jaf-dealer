@@ -7,6 +7,7 @@ use App\Models\Car;
 use App\Models\CarImage;
 use App\Models\Category;
 use App\Models\Promo;
+use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -134,18 +135,6 @@ class HomeTest extends TestCase
             ->assertOk()
             ->assertSee('name="merek"', false)
             ->assertSee('Kicks');
-    }
-
-    public function test_beranda_tanpa_form_cari_mobil(): void
-    {
-        $this->car('Toyota', 'MPV', 'Avanza');
-
-        // Pencarian ada di halaman Mobil; beranda cukup tombol "Lihat Mobil" di hero.
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertDontSee('Cari Mobil')
-            ->assertDontSee('name="q"', false)
-            ->assertSee('href="'.route('cars.index').'" class="btn btn-accent btn-lg"', false);
     }
 
     public function test_pita_bantuan_whatsapp_atau_kontak(): void
@@ -414,5 +403,34 @@ class HomeTest extends TestCase
         }
 
         $this->assertSame($before, $count());
+    }
+
+    public function test_beranda_menampilkan_quick_search_layanan_servis_dan_4_langkah(): void
+    {
+        $this->car('Nissan', 'SUV', 'X-Trail');
+        Service::factory()->create(['name' => 'Servis Berkala', 'price_from' => 450_000, 'duration_minutes' => 120, 'is_active' => true]);
+        Service::factory()->inactive()->create(['name' => 'Servis Nonaktif']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            // 1. Quick Search
+            ->assertSee('action="'.route('cars.index').'"', false)
+            ->assertSee('name="q"', false)
+            ->assertSee('name="kategori"', false)
+            ->assertSee('name="kondisi"', false)
+            ->assertSee('Cari Mobil')
+            // 2. Layanan Bengkel & Suku Cadang
+            ->assertSee('Layanan Bengkel Resmi (JAF Service)')
+            ->assertSee('Servis Berkala')
+            ->assertSee('Rp 450.000')
+            ->assertDontSee('Servis Nonaktif')
+            ->assertSee(route('service-bookings.create'))
+            ->assertSee(route('spare-parts.index'))
+            // 3. 4 Langkah Ringkas
+            ->assertSee('Cara Beli &amp; Rawat di Dealer Maju', false)
+            ->assertSee('Pilih Unit &amp; Warna', false)
+            ->assertSee('Hitung Simulasi Kredit')
+            ->assertSee('Test Drive / Ajukan Beli')
+            ->assertSee('Servis di JAF Service');
     }
 }

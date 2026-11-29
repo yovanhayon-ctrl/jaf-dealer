@@ -421,7 +421,7 @@ class RolePermissionTest extends TestCase
 
     public function test_notifikasi_admin_hanya_ke_role_yang_berhak(): void
     {
-        AdminActivityNotification::notifyAdmins(new PurchaseRequestActivity(PurchaseRequest::factory()->create()));
+        AdminActivityNotification::notifyAdmins(new PurchaseRequestActivity(PurchaseRequest::factory()->create(['sales_id' => $this->users['sales']->id])));
         AdminActivityNotification::notifyAdmins(new ServiceBookingActivity(ServiceBooking::factory()->create()));
         $purchase = PurchaseRequest::factory()->status('approved')->create();
         AdminActivityNotification::notifyAdmins(new PaymentProofActivity(

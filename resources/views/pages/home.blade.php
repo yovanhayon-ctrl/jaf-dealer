@@ -101,6 +101,47 @@
         @endif
     </section>
 
+    {{-- 1. Bar Pencarian Cepat Mobil (Quick Search) --}}
+    <section class="container home-quick-search-wrap" aria-label="Pencarian cepat mobil">
+        <form method="GET" action="{{ route('cars.index') }}" class="card shadow-sm home-quick-search">
+            <div class="card-body p-3 p-lg-4">
+                <div class="row g-2 g-md-3 align-items-end">
+                    <div class="col-12 col-lg-5">
+                        <label for="quickSearchQ" class="form-label small fw-semibold mb-1">Cari Mobil</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <input type="search" id="quickSearchQ" name="q" class="form-control"
+                                   placeholder="Nama atau model Nissan (mis. GT-R, X-Trail, Serena)..." maxlength="100">
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label for="quickSearchCategory" class="form-label small fw-semibold mb-1">Kategori</label>
+                        <select id="quickSearchCategory" name="kategori" class="form-select">
+                            <option value="">Semua Kategori</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->slug }}">{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label for="quickSearchCondition" class="form-label small fw-semibold mb-1">Kondisi</label>
+                        <select id="quickSearchCondition" name="kondisi" class="form-select">
+                            <option value="">Semua Kondisi</option>
+                            @foreach (\App\Models\Car::CONDITIONS as $condValue => $condLabel)
+                                <option value="{{ $condValue }}">{{ $condLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-accent">
+                            <i class="bi bi-search me-1" aria-hidden="true"></i>Cari Mobil
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+
     @if ($latestCars->isEmpty())
         <section class="container py-5" aria-label="Mobil">
             <x-empty-state icon="bi-car-front" title="Belum ada mobil" message="Mobil akan tampil di sini setelah ditambahkan oleh dealer." />
@@ -259,6 +300,107 @@
             </div>
         </section>
     @endif
+
+    {{-- 2. Layanan Bengkel Resmi (JAF Service) & Suku Cadang --}}
+    @if ($services->isNotEmpty())
+        <section class="bg-section home-section" aria-labelledby="home-service-title">
+            <div class="container">
+                <div class="home-section-head">
+                    <div>
+                        <h2 id="home-service-title" class="h4 mb-1">Layanan Bengkel Resmi (JAF Service) &amp; Suku Cadang</h2>
+                        <p class="text-muted small mb-0">Perawatan berkala, inspeksi, dan suku cadang resmi oleh mekanik berpengalaman.</p>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <a href="{{ route('spare-parts.index') }}" class="home-section-link">Lihat Spare Part <i class="bi bi-arrow-right"></i></a>
+                        <a href="{{ route('service-bookings.create') }}" class="btn btn-accent btn-sm">
+                            <i class="bi bi-wrench-adjustable me-1" aria-hidden="true"></i>Booking Servis
+                        </a>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    @foreach ($services as $service)
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <div class="card h-100 home-service-card">
+                                <div class="card-body p-3 p-lg-4 d-flex flex-column">
+                                    <h3 class="h6 fw-semibold mb-2">{{ $service->name }}</h3>
+                                    @if ($service->description)
+                                        <p class="small text-muted mb-3">{{ \Illuminate\Support\Str::limit($service->description, 90) }}</p>
+                                    @endif
+                                    <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2 small">
+                                        <div>
+                                            @if ($service->price_from !== null)
+                                                <span class="d-block text-muted">Mulai dari</span>
+                                                <x-price :amount="$service->price_from" class="fw-bold text-accent" />
+                                            @else
+                                                <span class="text-muted">Hubungi dealer</span>
+                                            @endif
+                                        </div>
+                                        @if ($service->duration_minutes)
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis border">
+                                                <i class="bi bi-clock me-1" aria-hidden="true"></i>&plusmn;{{ $service->duration_minutes }} mnt
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <a href="{{ route('service-bookings.create', ['layanan' => $service->slug]) }}"
+                                       class="btn btn-outline-secondary btn-sm w-100 mt-3">
+                                        Booking Layanan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- 3. Cara Beli & Rawat di JAF Dealer (4 Langkah Ringkas) --}}
+    <section class="container home-section" aria-labelledby="home-steps-title">
+        <div class="home-section-head">
+            <div>
+                <h2 id="home-steps-title" class="h4 mb-1">Cara Beli &amp; Rawat di {{ $dealer['name'] }}</h2>
+                <p class="text-muted small mb-0">Alur praktis dari memilih unit hingga perawatan berkala di bengkel resmi.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100 home-step-card">
+                    <div class="card-body p-3 p-lg-4">
+                        <span class="home-step-num">01</span>
+                        <h3 class="h6 fw-semibold mt-2 mb-1">Pilih Unit &amp; Warna</h3>
+                        <p class="small text-muted mb-0">Jelajahi katalog Nissan, cek stok varian warna, dan bandingkan hingga 3 mobil.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100 home-step-card">
+                    <div class="card-body p-3 p-lg-4">
+                        <span class="home-step-num">02</span>
+                        <h3 class="h6 fw-semibold mt-2 mb-1">Hitung Simulasi Kredit</h3>
+                        <p class="small text-muted mb-0">Atur DP 20%-90% dan tenor 12-60 bulan dengan estimasi cicilan transparan.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100 home-step-card">
+                    <div class="card-body p-3 p-lg-4">
+                        <span class="home-step-num">03</span>
+                        <h3 class="h6 fw-semibold mt-2 mb-1">Test Drive / Ajukan Beli</h3>
+                        <p class="small text-muted mb-0">Jadwalkan uji kendara atau ajukan pembelian Cash/Kredit langsung secara online.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100 home-step-card">
+                    <div class="card-body p-3 p-lg-4">
+                        <span class="home-step-num">04</span>
+                        <h3 class="h6 fw-semibold mt-2 mb-1">Servis di JAF Service</h3>
+                        <p class="small text-muted mb-0">Booking servis rutin, pilih mekanik resmi, dan pantau progres kendaraan Anda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     @if ($testimonials->isNotEmpty())
         {{-- Ringkasan rating di kiri, ulasan berupa daftar bergaris tipis di kanan (tanpa kartu & ikon kutip). --}}

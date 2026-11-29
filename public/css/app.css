@@ -3157,3 +3157,52 @@ tr[data-row-link] {
 [data-bs-theme="dark"] .text-muted {
     color: var(--dm-muted) !important;
 }
+
+/* ---------- Beranda: Quick Search, Layanan Bengkel & 4 Langkah ---------- */
+
+.home-quick-search-wrap {
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 3;
+}
+
+@media (min-width: 992px) {
+    .home-quick-search-wrap {
+        margin-top: -2rem;
+    }
+}
+
+.home-quick-search {
+    border-radius: .875rem;
+    border: 1px solid var(--dm-border);
+    background-color: var(--dm-surface);
+}
+
+.home-service-card,
+.home-step-card {
+    border-color: var(--dm-border);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.home-service-card:hover,
+.home-step-card:hover {
+    transform: translateY(-2px);
+}
+
+.home-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .5rem;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--dm-accent);
+    background-color: rgba(185, 28, 28, .1);
+}
+
+[data-bs-theme="dark"] .home-step-num {
+    color: #fca5a5;
+    background-color: rgba(239, 68, 68, .18);
+}

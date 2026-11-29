@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Car;
 use App\Models\Category;
 use App\Models\Promo;
+use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
@@ -15,6 +16,8 @@ class HomeController extends Controller
     public const LATEST_CARS = 4;
 
     public const RUNNING_PROMOS = 3;
+
+    public const FEATURED_SERVICES = 4;
 
     public const TESTIMONIALS = 3;
 
@@ -89,6 +92,12 @@ class HomeController extends Controller
                 ->selectRaw('COUNT(*) AS total, AVG(rating) AS average')
                 ->toBase()
                 ->first(),
+            'services' => Service::query()
+                ->active()
+                ->select(['id', 'name', 'slug', 'description', 'price_from', 'duration_minutes'])
+                ->orderBy('id')
+                ->limit(self::FEATURED_SERVICES)
+                ->get(),
         ]);
     }
 }
