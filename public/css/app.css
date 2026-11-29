@@ -3158,25 +3158,7 @@ tr[data-row-link] {
     color: var(--dm-muted) !important;
 }
 
-/* ---------- Beranda: Quick Search, Layanan Bengkel & 4 Langkah ---------- */
-
-.home-quick-search-wrap {
-    margin-top: 1.5rem;
-    position: relative;
-    z-index: 3;
-}
-
-@media (min-width: 992px) {
-    .home-quick-search-wrap {
-        margin-top: -2rem;
-    }
-}
-
-.home-quick-search {
-    border-radius: .875rem;
-    border: 1px solid var(--dm-border);
-    background-color: var(--dm-surface);
-}
+/* ---------- Beranda: Layanan Bengkel & 4 Langkah ---------- */
 
 .home-service-card,
 .home-step-card {

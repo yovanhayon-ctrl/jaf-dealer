@@ -405,7 +405,7 @@ class HomeTest extends TestCase
         $this->assertSame($before, $count());
     }
 
-    public function test_beranda_menampilkan_quick_search_layanan_servis_dan_4_langkah(): void
+    public function test_beranda_menampilkan_layanan_servis_dan_4_langkah(): void
     {
         $this->car('Nissan', 'SUV', 'X-Trail');
         Service::factory()->create(['name' => 'Servis Berkala', 'price_from' => 450_000, 'duration_minutes' => 120, 'is_active' => true]);
@@ -413,20 +413,15 @@ class HomeTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            // 1. Quick Search
-            ->assertSee('action="'.route('cars.index').'"', false)
-            ->assertSee('name="q"', false)
-            ->assertSee('name="kategori"', false)
-            ->assertSee('name="kondisi"', false)
-            ->assertSee('Cari Mobil')
-            // 2. Layanan Bengkel & Suku Cadang
+            ->assertDontSee('name="q"', false)
+            // Layanan Bengkel & Suku Cadang
             ->assertSee('Layanan Bengkel Resmi (JAF Service)')
             ->assertSee('Servis Berkala')
             ->assertSee('Rp 450.000')
             ->assertDontSee('Servis Nonaktif')
             ->assertSee(route('service-bookings.create'))
             ->assertSee(route('spare-parts.index'))
-            // 3. 4 Langkah Ringkas
+            // 4 Langkah Ringkas
             ->assertSee('Cara Beli &amp; Rawat di Dealer Maju', false)
             ->assertSee('Pilih Unit &amp; Warna', false)
             ->assertSee('Hitung Simulasi Kredit')

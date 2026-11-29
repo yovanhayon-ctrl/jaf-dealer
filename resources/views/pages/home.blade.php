@@ -101,47 +101,6 @@
         @endif
     </section>
 
-    {{-- 1. Bar Pencarian Cepat Mobil (Quick Search) --}}
-    <section class="container home-quick-search-wrap" aria-label="Pencarian cepat mobil">
-        <form method="GET" action="{{ route('cars.index') }}" class="card shadow-sm home-quick-search">
-            <div class="card-body p-3 p-lg-4">
-                <div class="row g-2 g-md-3 align-items-end">
-                    <div class="col-12 col-lg-5">
-                        <label for="quickSearchQ" class="form-label small fw-semibold mb-1">Cari Mobil</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                            <input type="search" id="quickSearchQ" name="q" class="form-control"
-                                   placeholder="Nama atau model Nissan (mis. GT-R, X-Trail, Serena)..." maxlength="100">
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <label for="quickSearchCategory" class="form-label small fw-semibold mb-1">Kategori</label>
-                        <select id="quickSearchCategory" name="kategori" class="form-select">
-                            <option value="">Semua Kategori</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->slug }}">{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-2">
-                        <label for="quickSearchCondition" class="form-label small fw-semibold mb-1">Kondisi</label>
-                        <select id="quickSearchCondition" name="kondisi" class="form-select">
-                            <option value="">Semua Kondisi</option>
-                            @foreach (\App\Models\Car::CONDITIONS as $condValue => $condLabel)
-                                <option value="{{ $condValue }}">{{ $condLabel }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-12 col-lg-2 d-grid">
-                        <button type="submit" class="btn btn-accent">
-                            <i class="bi bi-search me-1" aria-hidden="true"></i>Cari Mobil
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </form>
-    </section>
-
     @if ($latestCars->isEmpty())
         <section class="container py-5" aria-label="Mobil">
             <x-empty-state icon="bi-car-front" title="Belum ada mobil" message="Mobil akan tampil di sini setelah ditambahkan oleh dealer." />
