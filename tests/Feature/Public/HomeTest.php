@@ -51,10 +51,10 @@ class HomeTest extends TestCase
             ->assertDontSee('Jelajahi Mobil');
     }
 
-    public function test_menampilkan_maksimal_4_mobil_aktif_terbaru(): void
+    public function test_menampilkan_maksimal_14_mobil_aktif_terbaru(): void
     {
-        foreach (range(1, 5) as $i) {
-            $this->car('Toyota', 'MPV', "Model{$i}", ['created_at' => now()->subDays(10 - $i)]);
+        foreach (range(1, 15) as $i) {
+            $this->car('Toyota', 'MPV', "Model{$i}", ['created_at' => now()->subDays(20 - $i)]);
         }
         $this->car('Toyota', 'MPV', 'Tersembunyi', ['is_active' => false]);
 
@@ -62,11 +62,11 @@ class HomeTest extends TestCase
             ->assertOk()
             ->assertSee('Mobil Terbaru')
             ->assertDontSee('Belum ada mobil')
-            ->assertSeeInOrder(['Model5', 'Model4', 'Model3', 'Model2'])
+            ->assertSeeInOrder(['Model15', 'Model14', 'Model13', 'Model2'])
             ->assertDontSee('Model1 2025')
             ->assertDontSee('Tersembunyi');
 
-        $this->assertCount(4, $response->viewData('latestCars'));
+        $this->assertCount(14, $response->viewData('latestCars'));
     }
 
     public function test_hanya_promo_berjalan_yang_tampil(): void
@@ -169,7 +169,7 @@ class HomeTest extends TestCase
             ->assertOk()
             ->assertSee('<title>Beranda | Dealer Maju</title>', false)
             ->assertSee('<meta name="description" content="Dealer Maju, Nissan Heritage &amp; Performance', false)
-            ->assertSee('<h1 id="hero-title" class="hero-title">Nissan pilihan, dari klasik sampai terbaru.</h1>', false);
+            ->assertSee('<h1 id="hero-title" class="hero-title">Nissan pilihan, dari klasik sampai <span class="hero-title-accent">terbaru.</span></h1>', false);
     }
 
     // ---------- Banner hero: mobil unggulan ----------
@@ -284,7 +284,7 @@ class HomeTest extends TestCase
             // Mobil unggulan pindah ke bagian scroll di bawah "Mobil Terbaru".
             ->assertSee('aria-labelledby="showcase-title"', false)
             ->assertSee('aria-label="Lihat detail Nissan Skyline GT-R 2025"', false)
-            ->assertSee('loading="lazy" class="scroll-showcase-img"', false);
+            ->assertSee('loading="eager" class="scroll-showcase-img"', false);
 
         preg_match("/data-hero-videos='([^']+)'/", $response->getContent(), $match);
         $sources = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
@@ -341,32 +341,30 @@ class HomeTest extends TestCase
 
     // ---------- Beberapa mobil unggulan (slider) ----------
 
-    public function test_beberapa_mobil_unggulan_bergantian_maksimal_5(): void
+    public function test_beberapa_mobil_unggulan_bergantian_maksimal_3(): void
     {
         $this->withTemporaryVideos(['videos-uji/satu.mp4'], function () {
             config(['dealer.hero_videos' => ['videos-uji/satu.mp4']]);
 
-            // Enam unggulan; yang terakhir diubah tampil duluan, yang paling lama (Unggulan1) tidak muat.
+            // Enam unggulan; yang terakhir diubah tampil duluan, maksimal 3 kartu di coverflow beranda.
             foreach (range(1, 6) as $i) {
                 $this->withPhoto($this->car('Nissan', 'Sport', "Unggulan{$i}", ['is_featured' => true, 'updated_at' => now()->subDays(10 - $i)]));
             }
             $this->withPhoto($this->car('Nissan', 'MPV', 'Bukan Unggulan'));
 
             $html = $this->get(route('home'))->assertOk()
-                ->assertSee('5 mobil pilihan Dealer Maju.')
+                ->assertSee('3 mobil pilihan Dealer Maju.')
                 ->assertSeeInOrder(['Lihat detail Nissan Unggulan6 2025', 'Lihat detail Nissan Unggulan5 2025',
-                    'Lihat detail Nissan Unggulan4 2025', 'Lihat detail Nissan Unggulan3 2025', 'Lihat detail Nissan Unggulan2 2025'])
-                ->assertDontSee('Lihat detail Nissan Unggulan1 2025')
+                    'Lihat detail Nissan Unggulan4 2025'])
+                ->assertDontSee('Lihat detail Nissan Unggulan3 2025')
                 ->assertDontSee('Lihat detail Nissan Bukan Unggulan 2025')
                 ->getContent();
 
-            $this->assertSame(5, substr_count($html, 'aria-roledescription="slide"'));
-            $this->assertSame(1, substr_count($html, 'class="carousel-item active"'));
-            $this->assertSame(5, substr_count($html, 'data-bs-slide-to='));
-            $this->assertStringContainsString('data-bs-slide="prev"', $html);
-            $this->assertStringContainsString('data-bs-slide="next"', $html);
-            // Tanpa autoplay.
-            $this->assertStringContainsString('data-bs-interval="false"', $html);
+            $this->assertSame(3, substr_count($html, 'aria-roledescription="slide"'));
+            $this->assertSame(1, substr_count($html, 'scroll-showcase-item is-active'));
+            $this->assertStringNotContainsString('data-bs-slide-to=', $html);
+            $this->assertStringNotContainsString('data-bs-slide="prev"', $html);
+            $this->assertStringNotContainsString('data-bs-slide="next"', $html);
             $this->assertStringNotContainsString('data-bs-ride', $html);
         });
     }
@@ -427,5 +425,120 @@ class HomeTest extends TestCase
             ->assertSee('Hitung Simulasi Kredit')
             ->assertSee('Test Drive / Ajukan Beli')
             ->assertSee('Servis di JAF Service');
+    }
+
+    public function test_showcase_360_interaktif_menampilkan_60_frame_dan_petunjuk_geser(): void
+    {
+        config([
+            'dealer.hero.background' => 'showcase',
+            'dealer.hero.showcase_video' => null,
+        ]);
+
+        $response = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('hero-mode-showcase', false)
+            ->assertSee('data-showcase-360', false)
+            ->assertSee('images/gtr_360_frames/frame_00.webp', false)
+            ->assertSee('Geser untuk putar 360°');
+
+        preg_match("/data-frames='([^']+)'/", $response->getContent(), $match);
+        $this->assertNotEmpty($match[1] ?? null);
+
+        $frames = json_decode(html_entity_decode($match[1]), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(60, $frames);
+        $this->assertStringContainsString('images/gtr_360_frames/frame_00.webp', $frames[0]);
+        $this->assertStringContainsString('images/gtr_360_frames/frame_59.webp', $frames[59]);
+    }
+
+    public function test_strip_highlight_dan_seksi_faq_beranda(): void
+    {
+        foreach (range(1, 6) as $i) {
+            $car = $this->car('Nissan', 'Sport', "GT-R {$i}");
+            $this->withPhoto($car);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('home-metrics-strip', false)
+            ->assertSee('6 Unit')
+            ->assertSee('100% Genuine')
+            ->assertSee('Suku Cadang Resmi &amp; Garansi', false)
+            ->assertSee('Servis &amp; SPK 80mm', false)
+            ->assertSee('DP 20%-90%')
+            ->assertSee('home-beast-card', false)
+            ->assertSee('data-beast-prev', false)
+            ->assertSee('data-beast-next', false)
+            ->assertDontSee('Galeri Pilihan')
+            ->assertDontSee('home-gallery-strip', false)
+            ->assertSee('Pertanyaan Umum')
+            ->assertSee('Sering Ditanyakan')
+            ->assertDontSee('Hubungi Tim Kami')
+            ->assertSee('id="homeFaqAccordion"', false)
+            ->assertSee('Bagaimana cara menjadwalkan test drive di JAF Dealer?')
+            ->assertSee('Apakah harga yang tampil di katalog sudah termasuk pilihan warna dan promo aktif?');
+    }
+
+    public function test_featured_showcase_3_kartu_menampilkan_spek_dan_2_tombol_cta(): void
+    {
+        config(['dealer.hero.background' => 'showcase']);
+
+        foreach (range(1, 3) as $i) {
+            $car = $this->car('Nissan', 'Sport', "GT-R R3{$i}", [
+                'is_featured' => true,
+                'stock' => 2,
+                'seats' => 4,
+            ]);
+            $this->withPhoto($car);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('scroll-showcase-track', false)
+            ->assertSee('scroll-showcase-card', false)
+            ->assertSee('scroll-showcase-pill-badge', false)
+            ->assertSee('4 Kursi')
+            ->assertDontSee('data-bs-slide="prev"', false)
+            ->assertDontSee('data-bs-slide="next"', false)
+            ->assertSee('Jadwalkan Test Drive')
+            ->assertSee('scroll-showcase-btn-outline', false)
+            ->assertSee('Lihat Detail');
+    }
+
+    public function test_mobil_unggulan_terjual_menampilkan_badge_dan_menonaktifkan_tombol_test_drive(): void
+    {
+        config(['dealer.hero.background' => 'showcase']);
+
+        $car = $this->car('Nissan', 'Sport', 'Silvia S15', [
+            'is_featured' => true,
+            'stock' => 0,
+        ]);
+        $this->withPhoto($car);
+
+        $html = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('TERJUAL')
+            ->assertSee('disabled', false)
+            ->assertSee('aria-disabled="true"', false)
+            ->getContent();
+
+        $this->assertStringContainsString('Jadwalkan Test Drive', $html);
+    }
+
+    public function test_dua_mobil_unggulan_tampil_berdampingan_simetris(): void
+    {
+        config(['dealer.hero.background' => 'showcase']);
+
+        foreach (range(1, 2) as $i) {
+            $car = $this->car('Nissan', 'Sport', "Silvia {$i}", ['is_featured' => true]);
+            $this->withPhoto($car);
+        }
+
+        $html = $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('scroll-showcase-track is-pair', false)
+            ->assertSee('2 mobil pilihan Dealer Maju.')
+            ->getContent();
+
+        $this->assertSame(2, substr_count($html, 'class="scroll-showcase-card"'));
     }
 }

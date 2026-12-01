@@ -458,6 +458,7 @@ class RolePermissionTest extends TestCase
         $other = User::factory()->mechanic()->create();
         $this->actingAs($this->users['admin'])->patch(route('admin.service-bookings.assign-mechanic', $booking), ['mechanic_id' => $other->id]);
         $this->assertSame(1, $other->notifications()->count());
+        $this->assertSame(0, $mechanic->notifications()->count());
     }
 
     public function test_role_label_baru(): void

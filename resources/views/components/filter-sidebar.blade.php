@@ -89,7 +89,7 @@
     </div>
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary btn-sm flex-grow-1"><i class="bi bi-funnel"></i>Terapkan</button>
+        <button type="submit" class="btn btn-accent btn-sm flex-grow-1"><i class="bi bi-funnel"></i>Terapkan</button>
         <a href="{{ route('cars.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
     </div>
 </form>

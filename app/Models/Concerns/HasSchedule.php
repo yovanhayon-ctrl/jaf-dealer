@@ -6,21 +6,60 @@ use App\Models\ServiceBooking;
 use App\Models\TestDrive;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 /**
  * Aturan jadwal bersama test drive & booking servis (kolom preferred_date/preferred_time):
  * - lewat jadwal: masih Menunggu/Dikonfirmasi padahal tanggalnya sudah lewat (hari ini belum);
- * - Tidak datang: hanya dari Dikonfirmasi dan pada/sesudah tanggal jadwal;
+ * - mulai dikerjakan / selesai: paling cepat 1 jam sebelum jam jadwal pada tanggalnya;
+ * - Tidak datang: hanya dari Dikonfirmasi setelah jam jadwal tiba (preferred_date + preferred_time);
  * - jadwal ulang: selama masih Menunggu/Dikonfirmasi, atau Tidak datang (customer minta jadwal baru).
  */
 trait HasSchedule
 {
+    /** Toleransi mulai pengerjaan/penyelesaian sebelum jam jadwal (menit). */
+    public const START_EARLY_MINUTES = 60;
+
     /**
      * @return list<string>
      */
     public static function openScheduleStatuses(): array
     {
         return [static::STATUS_PENDING, static::STATUS_CONFIRMED];
+    }
+
+    public function scheduledAt(): ?Carbon
+    {
+        if ($this->preferred_date === null) {
+            return null;
+        }
+
+        $time = substr((string) ($this->preferred_time ?: '00:00'), 0, 5);
+
+        return Carbon::parse(
+            $this->preferred_date->toDateString().' '.$time.':00',
+            config('app.timezone', 'Asia/Jakarta'),
+        );
+    }
+
+    public function earliestStartAt(): ?Carbon
+    {
+        return $this->scheduledAt()?->subMinutes(self::START_EARLY_MINUTES);
+    }
+
+    public function hasReachedStartWindow(): bool
+    {
+        if ($this->preferred_date === null) {
+            return true;
+        }
+
+        if ($this->preferred_date->isAfter(today())) {
+            return false;
+        }
+
+        $earliest = $this->earliestStartAt();
+
+        return $earliest === null || now()->gte($earliest);
     }
 
     public function isOverdue(): bool
@@ -31,14 +70,16 @@ trait HasSchedule
     }
 
     /**
-     * Status "Tidak datang" baru bisa dipilih pada atau sesudah tanggal jadwal.
+     * Status "Tidak datang" baru bisa dipilih pada atau sesudah jam jadwal tiba.
      *
      * @param  list<string>  $transitions
      * @return list<string>
      */
     protected function withoutEarlyNoShow(array $transitions): array
     {
-        if ($this->preferred_date === null || ! $this->preferred_date->isAfter(today())) {
+        $scheduledAt = $this->scheduledAt();
+
+        if ($scheduledAt === null || now()->gte($scheduledAt)) {
             return $transitions;
         }
 

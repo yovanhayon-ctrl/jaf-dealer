@@ -15,7 +15,8 @@
         ]])
 
         <div class="mb-4">
-            <h1 class="h3 mb-1">Booking Servis</h1>
+            <p class="home-kicker mb-1">Bengkel Resmi JAF</p>
+            <h1 class="home-section-display mb-1">Booking Servis</h1>
             <p class="text-muted mb-0">
                 Isi data kendaraan dan jadwal, lalu tim bengkel kami akan menghubungi Anda lewat WhatsApp untuk konfirmasi.
             </p>
@@ -46,7 +47,7 @@
             <div class="row g-4">
                 {{-- Kolom Kiri: Form Booking (col-lg-7) --}}
                 <div class="col-lg-7">
-                    <div class="card shadow-sm">
+                    <div class="card service-booking-card">
                         <div class="card-body p-3 p-lg-4">
                             <form method="POST" action="{{ route('service-bookings.store') }}" data-disable-on-submit>
                                 @csrf
@@ -168,7 +169,7 @@
                 {{-- Kolom Kanan: Ringkasan Servis & Estimasi Selesai (col-lg-5) --}}
                 <div class="col-lg-5">
                     {{-- 1. Kartu Ringkasan Servis & Estimasi --}}
-                    <div class="card shadow-sm mb-4" id="servicePreviewCard">
+                    <div class="card service-booking-card service-booking-preview-card mb-4" id="servicePreviewCard">
                         <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center">
                             <i class="bi bi-tools text-accent fs-5 me-2"></i>
                             <h2 class="h6 mb-0 fw-bold">Ringkasan Servis &amp; Estimasi</h2>
@@ -247,7 +248,7 @@
                     </div>
 
                     {{-- 2. Kartu Standar Layanan Bengkel --}}
-                    <div class="card shadow-sm">
+                    <div class="card service-booking-card">
                         <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center">
                             <i class="bi bi-shield-check text-accent fs-5 me-2"></i>
                             <h2 class="h6 mb-0 fw-bold">Standar Layanan JAF Service</h2>

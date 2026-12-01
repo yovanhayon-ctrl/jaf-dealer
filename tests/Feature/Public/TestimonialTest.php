@@ -165,10 +165,11 @@ class TestimonialTest extends TestCase
         $purchase = $this->purchase();
 
         foreach ([
-            ['rating' => null, 'comment' => str_repeat('a', 30)],
-            ['rating' => 6, 'comment' => str_repeat('a', 30)],
-            ['rating' => 0, 'comment' => str_repeat('a', 30)],
+            ['rating' => null, 'comment' => 'Pelayanan dealer sangat memuaskan dan ramah.'],
+            ['rating' => 6, 'comment' => 'Pelayanan dealer sangat memuaskan dan ramah.'],
+            ['rating' => 0, 'comment' => 'Pelayanan dealer sangat memuaskan dan ramah.'],
             ['rating' => 5, 'comment' => '   terlalu pendek   '],
+            ['rating' => 5, 'comment' => str_repeat('a', 30)],
             ['rating' => 5, 'comment' => str_repeat('a', 1001)],
         ] as $payload) {
             $this->actingAs($this->customer)->put(route('account.testimonials.update', $purchase), $payload)

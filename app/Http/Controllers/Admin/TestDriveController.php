@@ -12,6 +12,7 @@ use App\Notifications\Admin\AdminActivityNotification;
 use App\Notifications\Admin\TestDriveActivity;
 use App\Notifications\Notifier;
 use App\Notifications\TestDriveStatusChanged;
+use App\Support\StaffNotificationScope;
 use DateTime;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -161,10 +162,12 @@ class TestDriveController extends Controller
         ], ['sales_id.required' => 'Pilih sales.', 'sales_id.exists' => 'Sales tidak ditemukan atau sudah nonaktif.']);
 
         $sales = User::findOrFail($validated['sales_id']);
-        $changed = (int) $testDrive->sales_id !== $sales->id;
+        $previousSalesId = $testDrive->sales_id !== null ? (int) $testDrive->sales_id : null;
+        $changed = $previousSalesId !== $sales->id;
         $testDrive->update(['sales_id' => $sales->id]);
 
         if ($changed) {
+            StaffNotificationScope::revokeForPreviousAssignee($previousSalesId, $testDrive);
             Notifier::send($sales, new TestDriveActivity($testDrive, AdminActivityNotification::ASSIGNED));
         }
 

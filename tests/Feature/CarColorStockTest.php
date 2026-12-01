@@ -16,7 +16,9 @@ class CarColorStockTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $customer;
+
     private Car $car;
 
     protected function setUp(): void
@@ -95,6 +97,14 @@ class CarColorStockTest extends TestCase
             'user_id' => $this->customer->id,
             'color' => 'Merah Marun',
         ]);
+
+        // Warna yang tidak terdaftar pada palet mobil juga ditolak.
+        $this->actingAs($this->customer)->post(route('purchase-requests.store', $this->car), [
+            'payment_method' => PurchaseRequest::PAYMENT_CASH,
+            'color' => 'Pink Neon',
+            'phone' => '081234567890',
+            'address' => 'Jl. Sudirman No. 123, Jakarta',
+        ])->assertSessionHasErrors('color');
     }
 
     public function test_persetujuan_pengajuan_mengurangi_stok_warna_spesifik_dan_total_stok(): void

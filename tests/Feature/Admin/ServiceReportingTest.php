@@ -4,7 +4,11 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Service;
 use App\Models\ServiceBooking;
+use App\Models\ServiceBookingSparePart;
+use App\Models\SparePart;
 use App\Models\User;
+use App\Reports\AdminReport;
+use App\Reports\ReportPeriod;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -182,14 +186,14 @@ class ServiceReportingTest extends TestCase
             'service_price' => 350_000,
         ]);
 
-        $sparePart = \App\Models\SparePart::factory()->create([
+        $sparePart = SparePart::factory()->create([
             'name' => 'Oli Mesin 4L',
             'part_number' => 'OIL-001',
             'stock' => 15,
             'price' => 450_000,
         ]);
 
-        \App\Models\ServiceBookingSparePart::factory()->create([
+        ServiceBookingSparePart::factory()->create([
             'service_booking_id' => $booking->id,
             'spare_part_id' => $sparePart->id,
             'part_name' => $sparePart->name,
@@ -201,7 +205,7 @@ class ServiceReportingTest extends TestCase
 
         $owner = User::factory()->owner()->create();
 
-        $report = new \App\Reports\AdminReport(\App\Reports\ReportPeriod::preset('bulan-ini'));
+        $report = new AdminReport(ReportPeriod::preset('bulan-ini'));
 
         $this->assertSame(350_000, $report->serviceLaborRevenue());
         $this->assertSame(450_000, $report->serviceSparePartsRevenue());

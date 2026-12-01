@@ -16,6 +16,7 @@ use App\Notifications\Admin\PurchaseRequestActivity;
 use App\Notifications\Admin\ServiceBookingActivity;
 use App\Notifications\Admin\TestDriveActivity;
 use App\Notifications\Admin\TestimonialActivity;
+use App\Notifications\MechanicJobAssigned;
 use App\Notifications\TestDriveStatusChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -329,5 +330,158 @@ class AdminNotificationTest extends TestCase
         $this->assertSame(1, $sales1->notifications()->count());
         $this->assertSame(0, $sales2->notifications()->count());
         $this->assertStringContainsString('Penugasan Test Drive', $sales1->notifications()->sole()->data['title']);
+
+        // Dialihkan ke Sales 2: notifikasi lama milik Sales 1 dibersihkan agar tidak 404.
+        $this->actingAs($this->admin)->patch(route('admin.test-drives.assign-sales', $testDrive), [
+            'sales_id' => $sales2->id,
+        ])->assertRedirect();
+
+        $this->assertSame(0, $sales1->notifications()->count());
+        $this->assertSame(1, $sales2->notifications()->count());
+        $this->assertStringContainsString('Penugasan Test Drive', $sales2->notifications()->sole()->data['title']);
+    }
+
+    public function test_pengalihan_sales_pengajuan_dan_penanganan_notifikasi_usang(): void
+    {
+        $sales1 = User::factory()->sales()->create(['name' => 'Sales 1']);
+        $sales2 = User::factory()->sales()->create(['name' => 'Sales 2']);
+        $purchase = PurchaseRequest::factory()->recycle($this->customer)->recycle($this->car)->create([
+            'payment_method' => 'cash',
+            'car_price' => 520_000_000,
+            'sales_id' => $sales2->id,
+        ]);
+
+        // Simulasi notifikasi historis milik Sales 1 untuk pengajuan yang kini ditugaskan ke Sales 2.
+        $staleNotification = $sales1->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => PurchaseRequestActivity::class,
+            'data' => [
+                'title' => 'Pengajuan Pembelian Baru · Budi Santoso',
+                'message' => 'Nissan Kicks e-Power VL 2025 · Cash · Rp 520.000.000',
+                'status' => 'pending',
+                'admin_note' => null,
+                'route' => 'admin.purchase-requests.show',
+                'params' => [$purchase->id],
+                'record' => ['type' => 'PurchaseRequest', 'id' => $purchase->id],
+            ],
+        ]);
+
+        // Jika masih diklik langsung sebelum daftar dimuat ulang, tetap redirect ramah (bukan 404) & notifikasi dibersihkan.
+        $this->actingAs($sales1)->get(route('admin.notifications.open', $staleNotification->id))
+            ->assertRedirect(route('admin.notifications.index'))
+            ->assertSessionHas('error');
+        $this->assertSame(0, $sales1->notifications()->count());
+
+        // Simulasi ulang notifikasi usang: polling unread count & halaman daftar notifikasi otomatis membersihkannya.
+        $sales1->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => PurchaseRequestActivity::class,
+            'data' => [
+                'title' => 'Pengajuan Pembelian Baru · Budi Santoso',
+                'message' => 'Nissan Kicks e-Power VL 2025 · Cash · Rp 520.000.000',
+                'status' => 'pending',
+                'admin_note' => null,
+                'route' => 'admin.purchase-requests.show',
+                'params' => [$purchase->id],
+                'record' => ['type' => 'PurchaseRequest', 'id' => $purchase->id],
+            ],
+        ]);
+
+        $this->actingAs($sales1)->getJson(route('notifications.unread-count'))
+            ->assertOk()
+            ->assertJson(['unread' => 0]);
+        $this->assertSame(0, $sales1->notifications()->count());
+
+        // Assign ke Sales 1 lalu alihkan lagi ke Sales 2 lewat endpoint admin.
+        $this->actingAs($this->admin)->patch(route('admin.purchase-requests.assign-sales', $purchase), [
+            'sales_id' => $sales1->id,
+        ])->assertRedirect();
+        $this->assertSame(1, $sales1->notifications()->count());
+
+        $this->actingAs($this->admin)->patch(route('admin.purchase-requests.assign-sales', $purchase), [
+            'sales_id' => $sales2->id,
+        ])->assertRedirect();
+        $this->assertSame(0, $sales1->notifications()->count());
+        $this->assertSame(1, $sales2->notifications()->count());
+    }
+
+    public function test_notifikasi_mekanik_hanya_ke_mekanik_yang_ditugaskan_dan_aman_saat_dialihkan_atau_nonaktif(): void
+    {
+        $mechanic1 = User::factory()->mechanic()->create(['name' => 'Mekanik 1', 'is_active' => true]);
+        $mechanic2 = User::factory()->mechanic()->create(['name' => 'Mekanik 2', 'is_active' => true]);
+
+        // Customer booking & memilih Mekanik 1: saat status masih Menunggu, belum ada mekanik yang menerima notifikasi.
+        $this->actingAs($this->customer)->post(route('service-bookings.store'), [
+            'service_id' => $this->service->id,
+            'vehicle_model' => 'Nissan Livina VL',
+            'plate_number' => 'B 5678 XYZ',
+            'vehicle_year' => '2021',
+            'mileage' => '30.000',
+            'preferred_date' => '2026-10-12',
+            'preferred_time' => '10:00',
+            'phone' => '081234567890',
+            'mechanic_id' => $mechanic1->id,
+        ])->assertSessionHasNoErrors();
+
+        $booking = ServiceBooking::sole();
+        $this->assertSame(0, $mechanic1->notifications()->count());
+        $this->assertSame(0, $mechanic2->notifications()->count());
+
+        // Admin konfirmasi booking: hanya Mekanik 1 yang menerima notifikasi; Mekanik 2 tetap 0.
+        $this->actingAs($this->admin)->patch(route('admin.service-bookings.update-status', $booking), [
+            'status' => ServiceBooking::STATUS_CONFIRMED,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $mechanic1->notifications()->count());
+        $this->assertSame(0, $mechanic2->notifications()->count());
+        $this->actingAs($mechanic2)->get(route('mechanic.jobs.show', $booking))->assertNotFound();
+
+        // Tiba di tanggal jadwal: status berubah menjadi Dikerjakan, badge di daftar notifikasi Mekanik 1 ikut memperbarui.
+        $this->travelTo(Carbon::parse('2026-10-12 10:00:00', 'Asia/Jakarta'));
+        $this->actingAs($this->admin)->patch(route('admin.service-bookings.update-status', $booking), [
+            'status' => ServiceBooking::STATUS_IN_PROGRESS,
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($mechanic1)->get(route('mechanic.notifications.index'))
+            ->assertOk()
+            ->assertSee('Dikerjakan')
+            ->assertDontSee('>Dikonfirmasi<', false);
+
+        // Dialihkan ke Mekanik 2: notifikasi lama Mekanik 1 dicabut, hanya Mekanik 2 yang mendapat tugas baru.
+        $this->actingAs($this->admin)->patch(route('admin.service-bookings.assign-mechanic', $booking), [
+            'mechanic_id' => $mechanic2->id,
+        ])->assertRedirect();
+
+        $this->assertSame(0, $mechanic1->notifications()->count());
+        $this->assertSame(1, $mechanic2->notifications()->count());
+
+        // Jika Mekanik 1 masih sempat mengklik notifikasi usang, redirect ramah (bukan 404) & notifikasi dibersihkan.
+        $staleMechanicNotif = $mechanic1->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => MechanicJobAssigned::class,
+            'data' => [
+                'title' => 'Pekerjaan Servis Baru',
+                'message' => 'Servis Berkala · Nissan Livina VL (B 5678 XYZ)',
+                'status' => 'confirmed',
+                'admin_note' => null,
+                'route' => 'mechanic.jobs.show',
+                'params' => [$booking->id],
+            ],
+        ]);
+
+        $this->actingAs($mechanic1)->get(route('mechanic.notifications.open', $staleMechanicNotif->id))
+            ->assertRedirect(route('mechanic.notifications.index'))
+            ->assertSessionHas('error');
+        $this->assertSame(0, $mechanic1->notifications()->count());
+
+        // Mekanik 2 dinonaktifkan: saat servis diselesaikan, akun nonaktif tidak lagi dikirimi notifikasi baru.
+        $beforeCount = $mechanic2->notifications()->count();
+        $mechanic2->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->admin)->patch(route('admin.service-bookings.update-status', $booking), [
+            'status' => ServiceBooking::STATUS_COMPLETED,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($beforeCount, $mechanic2->fresh()->notifications()->count());
     }
 }

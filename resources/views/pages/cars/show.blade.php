@@ -119,8 +119,8 @@
 
             <div class="col-lg-5">
                 <div class="car-detail-info">
-                    <p class="text-muted mb-1">{{ $car->brand->name }} · {{ $car->category->name }}</p>
-                    <h1 class="h2 mb-2">{{ $car->name }} {{ $car->year }}</h1>
+                    <p class="home-kicker mb-1">{{ $car->brand->name }} · {{ $car->category->name }}</p>
+                    <h1 class="home-section-display mb-2">{{ $car->name }} {{ $car->year }}</h1>
 
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span @class(['badge rounded-pill', 'badge-condition-new' => $car->isNew(), 'badge-condition-used border' => ! $car->isNew()])>{{ $car->condition_label }}</span>
@@ -134,7 +134,7 @@
 
                     <div class="mb-2 d-flex align-items-center flex-wrap gap-2" id="carPriceContainer">
                         @if ($car->hasPromoPrice())
-                            <del class="price-old d-block w-100"><x-price :amount="$car->price" /></del>
+                            <del class="price-old d-block w-100" id="carOldPriceDisplay" data-base-raw-price="{{ $car->price }}"><x-price :amount="$car->priceForColor($initialColorName)" /></del>
                         @endif
                         <span id="carPriceDisplay" class="price-final car-detail-price" data-base-price="{{ $car->finalPrice() }}"><x-price :amount="$finalPrice" /></span>
                     </div>
@@ -233,11 +233,11 @@
 
                         @if ($testDriveRoute && ! auth()->user()?->isStaff())
                             @if ($car->canBeTestDriven())
-                                <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="btn btn-outline-primary btn-lg">
+                                <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="btn btn-outline-surface btn-lg">
                                     <i class="bi bi-calendar-check"></i>Booking Test Drive
                                 </a>
                             @else
-                                <span class="btn btn-outline-primary btn-lg disabled" aria-disabled="true">
+                                <span class="btn btn-outline-surface btn-lg disabled" aria-disabled="true">
                                     <i class="bi bi-calendar-x"></i>Booking Test Drive
                                 </span>
                             @endif
@@ -277,7 +277,8 @@
                 {{-- Kartu Spesifikasi Lengkap --}}
                 <section class="card mb-4" aria-labelledby="spec-title">
                     <div class="card-body p-3 p-lg-4">
-                        <h2 id="spec-title" class="h5 mb-3">Spesifikasi</h2>
+                        <p class="home-kicker mb-1">Detail Unit</p>
+                        <h2 id="spec-title" class="h5 font-heading fw-bold mb-3">Spesifikasi</h2>
                         @php
                             $specs = array_filter([
                                 'Merek' => $car->brand->name,
@@ -309,14 +310,14 @@
                 </section>
 
                 {{-- Lencana Jaminan & Standar Dealer --}}
-                <section class="card mb-4 border-success-subtle bg-success-subtle bg-opacity-10" aria-label="Jaminan Dealer">
+                <section class="card car-detail-warranty-card mb-4" aria-label="Jaminan Dealer">
                     <div class="card-body p-3 p-lg-4">
                         <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-                            <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-shield-check me-1"></i>Jaminan Resmi JAF Dealer</span>
+                            <span class="badge-subtle-soft is-success px-3 py-2"><i class="bi bi-shield-check me-1"></i>Jaminan Resmi JAF Dealer</span>
                             @if ($car->isUsed())
-                                <span class="badge bg-primary rounded-pill px-3 py-2"><i class="bi bi-patch-check me-1"></i>Inspeksi 150+ Titik</span>
+                                <span class="badge-subtle-soft px-3 py-2"><i class="bi bi-patch-check me-1"></i>Inspeksi 150+ Titik</span>
                             @else
-                                <span class="badge bg-info text-dark rounded-pill px-3 py-2"><i class="bi bi-stars me-1"></i>Unit Baru Bergaransi Resmi</span>
+                                <span class="badge-subtle-soft px-3 py-2"><i class="bi bi-stars me-1"></i>Unit Baru Bergaransi Resmi</span>
                             @endif
                         </div>
                         <div class="row g-3 small">
@@ -355,7 +356,8 @@
                 @if ($description !== '')
                     <section class="card mb-4" aria-labelledby="description-title">
                         <div class="card-body p-3 p-lg-4">
-                            <h2 id="description-title" class="h5 mb-3">Deskripsi</h2>
+                            <p class="home-kicker mb-1">Informasi Unit</p>
+                            <h2 id="description-title" class="h5 font-heading fw-bold mb-3">Deskripsi</h2>
                             {{-- Di-escape dulu, baru baris baru diubah jadi <br>: tidak ada HTML mentah. --}}
                             <p class="mb-0 car-description">{!! nl2br(e($description)) !!}</p>
                         </div>
@@ -366,7 +368,8 @@
             <div class="col-lg-5">
                 <section class="card" aria-labelledby="credit-title">
                     <div class="card-body p-3 p-lg-4">
-                        <h2 id="credit-title" class="h5 mb-2">Ringkasan Cicilan</h2>
+                        <p class="home-kicker mb-1">Estimasi Kredit</p>
+                        <h2 id="credit-title" class="h5 font-heading fw-bold mb-2">Ringkasan Cicilan</h2>
                         <p class="small text-muted mb-3" id="creditSummaryHeading">
                             Harga <span id="creditSummaryPrice"><x-price :amount="$finalPrice" /></span>, DP minimum {{ config('credit.dp_min') }}%
                             <span id="creditSummaryMinDp"><x-price :amount="$minDownPayment" /></span>.
@@ -391,7 +394,7 @@
                         </table>
                         <p class="small text-muted mb-0">Perkiraan dengan bunga flat; angka final mengikuti persetujuan leasing.</p>
                         @if ($creditUrl)
-                            <a href="{{ $creditUrl }}" class="btn btn-outline-primary btn-sm mt-3" id="btnCreditSimulation" data-base-url="{{ route('credit.index', ['mobil' => $car->slug]) }}">
+                            <a href="{{ $creditUrl }}" class="btn btn-outline-surface btn-sm mt-3" id="btnCreditSimulation" data-base-url="{{ route('credit.index', ['mobil' => $car->slug]) }}">
                                 <i class="bi bi-calculator"></i>Hitung simulasi sendiri
                             </a>
                         @endif
@@ -402,7 +405,8 @@
 
         @if ($similarCars->isNotEmpty())
             <section class="mt-5" aria-labelledby="similar-title">
-                <h2 id="similar-title" class="h4 mb-3">Mobil Serupa</h2>
+                <p class="home-kicker mb-1">Rekomendasi Lainnya</p>
+                <h2 id="similar-title" class="home-section-display mb-3">Mobil Serupa</h2>
                 <div class="row g-4">
                     @foreach ($similarCars as $similarCar)
                         <div class="col-12 col-sm-6 col-lg-3">

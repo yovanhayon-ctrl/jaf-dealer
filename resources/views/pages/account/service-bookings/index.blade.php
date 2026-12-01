@@ -22,12 +22,12 @@
                 @if ($statusGroup)
                     <x-empty-state icon="bi-funnel" title="Tidak ada booking servis dengan status ini"
                                    message="Pilih status lain atau tampilkan semua booking servis.">
-                        <a href="{{ route('account.service-bookings.index') }}" class="btn btn-primary btn-sm">Tampilkan Semua</a>
+                        <a href="{{ route('account.service-bookings.index') }}" class="btn btn-accent btn-sm">Tampilkan Semua</a>
                     </x-empty-state>
                 @else
                     <x-empty-state icon="bi-wrench-adjustable" title="Belum ada booking servis"
                                    message="Booking servis untuk merawat kendaraan Anda.">
-                        <a href="{{ route('service-bookings.create') }}" class="btn btn-primary btn-sm">Booking Servis</a>
+                        <a href="{{ route('service-bookings.create') }}" class="btn btn-accent btn-sm">Booking Servis</a>
                     </x-empty-state>
                 @endif
             </div>

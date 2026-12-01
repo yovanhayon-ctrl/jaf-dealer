@@ -8,7 +8,8 @@
         @include('partials.public-breadcrumb', ['items' => [['label' => 'Test Drive']]])
 
         <div class="mb-4">
-            <h1 class="h3 mb-1">Booking Test Drive</h1>
+            <p class="home-kicker mb-1">Jadwalkan Kunjungan</p>
+            <h1 class="home-section-display mb-1">Booking Test Drive</h1>
             <p class="text-muted mb-0">
                 Pilih mobil dan jadwal, lalu tim kami akan menghubungi Anda lewat WhatsApp untuk konfirmasi.
             </p>
@@ -32,7 +33,7 @@
                     <div class="card">
                         <x-empty-state icon="bi-car-front" title="Belum ada mobil yang bisa di-test drive"
                                        message="Silakan cek kembali nanti atau hubungi dealer.">
-                            <a href="{{ route('cars.index') }}" class="btn btn-primary btn-sm">Lihat Mobil</a>
+                            <a href="{{ route('cars.index') }}" class="btn btn-accent btn-sm">Lihat Mobil</a>
                         </x-empty-state>
                     </div>
                 </div>
@@ -51,7 +52,7 @@
             <div class="row g-4">
                 {{-- Kolom Kiri: Form Booking (col-lg-7) --}}
                 <div class="col-lg-7">
-                    <div class="card shadow-sm">
+                    <div class="card test-drive-card">
                         <div class="card-body p-3 p-lg-4">
                             {{-- Nama Pemesan (Info Akun Login) --}}
                             <div class="mb-3">
@@ -127,7 +128,7 @@
                 {{-- Kolom Kanan: Pratinjau Mobil & Ketentuan SOP (col-lg-5) --}}
                 <div class="col-lg-5">
                     {{-- 1. Kartu Pratinjau Mobil Pilihan --}}
-                    <div class="card shadow-sm mb-4" id="testDrivePreviewCard">
+                    <div class="card test-drive-card test-drive-preview-card mb-4" id="testDrivePreviewCard">
                         <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center">
                             <i class="bi bi-car-front text-accent fs-5 me-2"></i>
                             <h2 class="h6 mb-0 fw-bold">Pratinjau Mobil Pilihan</h2>
@@ -202,7 +203,7 @@
                     </div>
 
                     {{-- 2. Kartu Ketentuan & Lokasi Test Drive --}}
-                    <div class="card shadow-sm">
+                    <div class="card test-drive-card">
                         <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center">
                             <i class="bi bi-shield-check text-accent fs-5 me-2"></i>
                             <h2 class="h6 mb-0 fw-bold">Ketentuan & Lokasi Test Drive</h2>
@@ -227,7 +228,7 @@
                                     <span class="badge rounded-circle bg-accent-subtle text-accent p-1 d-inline-flex align-items-center justify-content-center" style="width: 22px; height: 22px;">3</span>
                                     <div>
                                         <span class="fw-semibold">Durasi & Pendampingan:</span>
-                                        <span class="text-muted d-block">Sesi uji kendara berdurasi sekitar 30–45 menit didampingi oleh staf Sales resmi JAF Dealer.</span>
+                                        <span class="text-muted d-block">Sesi uji kendara berdurasi sekitar 30-45 menit didampingi oleh staf Sales resmi JAF Dealer.</span>
                                     </div>
                                 </li>
                                 <li class="d-flex align-items-start gap-2">
@@ -239,7 +240,7 @@
                                 </li>
                             </ul>
 
-                            <div class="p-3 rounded-3 bg-body-tertiary border small">
+                            <div class="p-3 rounded-3 test-drive-location-box small">
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <i class="bi bi-geo-alt-fill text-accent"></i>
                                     <span class="fw-semibold font-heading">Lokasi Showroom JAF Dealer</span>

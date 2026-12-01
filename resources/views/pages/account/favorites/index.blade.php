@@ -6,14 +6,14 @@
     <x-account.layout title="Favorit Saya" active="account.favorites.*"
                       :summary="$cars->total().' dari '.\App\Http\Controllers\Account\FavoriteController::MAX_FAVORITES.' mobil'">
         <x-slot:actions>
-            <a href="{{ route('cars.index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-car-front"></i>Lihat Mobil</a>
+            <a href="{{ route('cars.index') }}" class="btn btn-outline-surface btn-sm"><i class="bi bi-car-front"></i>Lihat Mobil</a>
         </x-slot:actions>
 
         @if ($cars->isEmpty())
             <div class="card">
                 <x-empty-state icon="bi-heart" title="Belum ada mobil favorit"
                                message="Tekan ikon hati pada mobil yang Anda minati agar mudah dibuka lagi.">
-                    <a href="{{ route('cars.index') }}" class="btn btn-primary btn-sm">Lihat Mobil</a>
+                    <a href="{{ route('cars.index') }}" class="btn btn-accent btn-sm">Lihat Mobil</a>
                 </x-empty-state>
             </div>
         @else

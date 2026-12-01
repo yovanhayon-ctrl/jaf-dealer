@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public const LATEST_CARS = 4;
+    public const LATEST_CARS = 14;
 
     public const RUNNING_PROMOS = 3;
 
@@ -29,6 +29,7 @@ class HomeController extends Controller
         $activeCars = fn (Builder $query) => $query->active();
 
         return view('pages.home', [
+            'activeCarCount' => Car::query()->active()->count(),
             'latestCars' => Car::query()
                 ->active()
                 ->with(Car::CARD_RELATIONS)
@@ -61,7 +62,7 @@ class HomeController extends Controller
             // Mobil unggulan pilihan admin (aktif + punya foto, maks. 5), terakhir diubah duluan; kosong = pilihan otomatis.
             'chosenFeaturedCars' => Car::query()
                 ->featuredOnHome()
-                ->with(Car::CARD_RELATIONS)
+                ->with(array_merge(Car::CARD_RELATIONS, ['images:id,car_id,path,thumb_path,color_name,is_primary,sort_order']))
                 ->latest('updated_at')
                 ->orderByDesc('id')
                 ->limit(Car::MAX_FEATURED_ON_HOME)
@@ -70,7 +71,7 @@ class HomeController extends Controller
             'autoFeaturedCar' => Car::query()
                 ->active()
                 ->whereHas('primaryImage')
-                ->with(Car::CARD_RELATIONS)
+                ->with(array_merge(Car::CARD_RELATIONS, ['images:id,car_id,path,thumb_path,color_name,is_primary,sort_order']))
                 ->orderByRaw('CASE WHEN brand_id IN (SELECT id FROM brands WHERE slug = ?) THEN 0 ELSE 1 END', ['nissan'])
                 ->latest()
                 ->orderByDesc('id')

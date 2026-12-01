@@ -38,7 +38,8 @@
     <div class="container py-5">
         @include('partials.public-breadcrumb', ['items' => [['label' => 'Servis']]])
 
-        <h2 class="h4 mb-1">Layanan Kami</h2>
+        <p class="home-kicker mb-1">Bengkel Resmi</p>
+        <h2 class="home-section-display mb-1">Layanan Kami</h2>
         <p class="text-muted mb-4">Harga adalah estimasi awal; biaya akhir mengikuti pemeriksaan dan komponen yang dibutuhkan.</p>
 
         @if ($services->isEmpty())
@@ -48,31 +49,76 @@
             </div>
         @else
             <div class="row g-4">
+                @php
+                    $serviceIconMap = [
+                        'servis-berkala' => 'bi-wrench',
+                        'inspeksi-kendaraan' => 'bi-shield-check',
+                        'perawatan-ringan' => 'bi-tools',
+                        'ban-aki' => 'bi-battery-charging',
+                        'detailing' => 'bi-stars',
+                        'suku-cadang' => 'bi-box-seam',
+                    ];
+                @endphp
                 @foreach ($services as $service)
+                    @php
+                        $iconClass = $serviceIconMap[$service->slug] ?? 'bi-wrench-adjustable';
+                        $rawDescription = trim((string) $service->description);
+                        $lines = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $rawDescription) ?: [])));
+                        if (count($lines) <= 1 && $rawDescription !== '') {
+                            $lines = collect(preg_split('/(?<=[.!?])\s+/', $rawDescription) ?: [])
+                                ->flatMap(function (string $sentence) {
+                                    $parts = preg_split('/,\s*(?:serta|dan)\s+|,\s*/i', rtrim(trim($sentence), '.')) ?: [];
+                                    $parts = array_values(array_filter(array_map('trim', $parts), fn ($p) => $p !== ''));
+                                    if (count($parts) > 1 && collect($parts)->every(fn ($p) => str_word_count($p) >= 2)) {
+                                        return $parts;
+                                    }
+
+                                    return [rtrim(trim($sentence), '.')];
+                                })
+                                ->filter()
+                                ->map(fn (string $item) => \Illuminate\Support\Str::ucfirst($item))
+                                ->values()
+                                ->all();
+                        }
+                    @endphp
                     <div class="col-12 col-md-6 col-lg-4">
                         <article class="card h-100 service-card">
-                            <div class="card-body d-flex flex-column p-4">
-                                <h3 class="h5 mb-2">{{ $service->name }}</h3>
-                                @if ($service->description)
-                                    <p class="text-muted small mb-3">{{ $service->description }}</p>
+                            <div class="card-body d-flex flex-column p-4 position-relative">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                    <span class="service-card-badge-icon" aria-hidden="true">
+                                        <i class="bi {{ $iconClass }}"></i>
+                                    </span>
+                                    @if ($service->duration_minutes)
+                                        <span class="service-duration-pill">
+                                            <i class="bi bi-clock me-1" aria-hidden="true"></i>±{{ $service->duration_minutes }} menit
+                                        </span>
+                                    @endif
+                                </div>
+
+                                <h3 class="h5 fw-bold mb-3">{{ $service->name }}</h3>
+
+                                @if (! empty($lines))
+                                    <ul class="service-card-checklist list-unstyled mb-3">
+                                        @foreach ($lines as $line)
+                                            <li>
+                                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                                <span>{{ $line }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
                                 @endif
 
-                                <div class="mt-auto">
-                                    <p class="mb-1">
-                                        @if ($service->price_from)
-                                            <span class="small text-muted d-block">Mulai</span>
-                                            <span class="fs-5 fw-bold">Rp {{ number_format($service->price_from, 0, ',', '.') }}</span>
-                                        @else
-                                            <span class="small text-muted">Harga sesuai kebutuhan, hubungi dealer</span>
-                                        @endif
-                                    </p>
-                                    @if ($service->duration_minutes)
-                                        <p class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>Estimasi ±{{ $service->duration_minutes }} menit</p>
+                                <div class="mt-auto service-card-footer-block">
+                                    @if ($service->price_from)
+                                        <span class="service-card-price-label d-block">Estimasi Mulai</span>
+                                        <span class="fs-5 fw-bold d-block mb-3">Rp {{ number_format($service->price_from, 0, ',', '.') }}</span>
                                     @else
-                                        <div class="mb-3"></div>
+                                        <p class="small text-muted mb-3">Harga sesuai kebutuhan, hubungi dealer</p>
                                     @endif
-                                    <a href="{{ route('service-bookings.create', ['layanan' => $service->slug]) }}" class="btn btn-outline-primary btn-sm">
-                                        <i class="bi bi-calendar-plus"></i>Booking Layanan Ini
+                                    <a href="{{ route('service-bookings.create', ['layanan' => $service->slug]) }}"
+                                       class="btn btn-accent btn-sm w-100 service-book-btn d-inline-flex align-items-center justify-content-center gap-2">
+                                        <span><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Booking Layanan Ini</span>
+                                        <i class="bi bi-arrow-right me-0" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>

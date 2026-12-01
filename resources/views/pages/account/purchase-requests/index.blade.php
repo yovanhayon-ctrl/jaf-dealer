@@ -27,12 +27,12 @@
                 @if ($statusGroup)
                     <x-empty-state icon="bi-funnel" title="Tidak ada pengajuan dengan status ini"
                                    message="Pilih status lain atau tampilkan semua pengajuan.">
-                        <a href="{{ route('account.purchase-requests.index') }}" class="btn btn-primary btn-sm">Tampilkan Semua</a>
+                        <a href="{{ route('account.purchase-requests.index') }}" class="btn btn-accent btn-sm">Tampilkan Semua</a>
                     </x-empty-state>
                 @else
                     <x-empty-state icon="bi-card-checklist" title="Belum ada pengajuan"
                                    message="Pilih mobil yang Anda minati, lalu tekan Ajukan Pembelian.">
-                        <a href="{{ route('cars.index') }}" class="btn btn-primary btn-sm">Lihat Mobil</a>
+                        <a href="{{ route('cars.index') }}" class="btn btn-accent btn-sm">Lihat Mobil</a>
                     </x-empty-state>
                 @endif
             </div>
@@ -64,7 +64,7 @@
                                     </div>
                                     <p class="small mb-0">
                                         @if ($purchase->color)
-                                            <span class="badge text-bg-light border me-1">{{ $purchase->color }}</span>
+                                            <span class="badge-subtle-soft me-1">{{ $purchase->color }}</span>
                                         @endif
                                         <span class="fw-semibold">{{ $purchase->paymentMethodLabel() }}</span>,
                                         harga <x-price :amount="$purchase->car_price" />@if ($purchase->isCredit()),
@@ -175,7 +175,7 @@
                                     @endif
 
                                     @if ($purchase->canReceivePaymentProofs())
-                                        <a href="{{ route('account.payment-proofs.create', $purchase) }}" class="btn btn-outline-primary btn-sm">
+                                        <a href="{{ route('account.payment-proofs.create', $purchase) }}" class="btn btn-accent btn-sm">
                                             <i class="bi bi-upload"></i>Kirim Bukti Pembayaran
                                         </a>
                                     @endif
@@ -224,7 +224,7 @@
                                             <p class="text-muted mb-0">Tampil di beranda. Terima kasih atas ulasan Anda!</p>
                                         @endif
                                         @if ($review->canBeEditedByCustomer())
-                                            <a href="{{ route('account.testimonials.edit', $purchase) }}" class="btn btn-outline-primary btn-sm">
+                                            <a href="{{ route('account.testimonials.edit', $purchase) }}" class="btn btn-outline-surface btn-sm">
                                                 <i class="bi bi-pencil"></i>{{ $review->status === \App\Models\Testimonial::STATUS_REJECTED ? 'Perbaiki Ulasan' : 'Ubah Ulasan' }}
                                             </a>
                                         @endif

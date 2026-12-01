@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\Concerns\NormalizesPhone;
+use App\Http\Requests\Concerns\ValidatesHumanText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -52,7 +53,7 @@ class RegisterRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:100', ValidatesHumanText::nameClosure()],
             'email' => $emailRules,
             'phone' => ['required', 'regex:'.self::PHONE_REGEX],
             'password' => ['required', 'confirmed', Password::min(8)],

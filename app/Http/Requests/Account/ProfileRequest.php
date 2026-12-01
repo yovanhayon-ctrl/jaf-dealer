@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Account;
 
 use App\Http\Requests\Concerns\NormalizesPhone;
+use App\Http\Requests\Concerns\ValidatesHumanText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -34,7 +35,7 @@ class ProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:100', ValidatesHumanText::nameClosure()],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
             'phone' => ['required', 'regex:'.self::PHONE_REGEX],
         ];

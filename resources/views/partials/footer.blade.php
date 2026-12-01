@@ -32,7 +32,7 @@
                 </a>
                 <p class="footer-tagline">{{ $dealer['tagline'] ?: 'Nissan Heritage & Performance' }}</p>
                 @if ($dealer['address'])
-                    <p class="footer-address mb-0">{{ $dealer['address'] }}</p>
+                    <p class="footer-address mb-0"><i class="bi bi-geo-alt me-1 text-accent" aria-hidden="true"></i>{{ $dealer['address'] }}</p>
                 @endif
             </div>
 
@@ -52,16 +52,16 @@
                 <h2 class="footer-title">Hubungi</h2>
                 <ul class="footer-links">
                     @if ($dealer['phone'])
-                        <li><a href="{{ $phoneHref }}">{{ $dealer['phone'] }}</a></li>
+                        <li><a href="{{ $phoneHref }}"><i class="bi bi-telephone me-2 text-accent" aria-hidden="true"></i>{{ $dealer['phone'] }}</a></li>
                     @endif
                     @if ($dealer['whatsapp'])
-                        <li><a href="https://wa.me/{{ $dealer['whatsapp'] }}" target="_blank" rel="noopener">Chat WhatsApp</a></li>
+                        <li><a href="https://wa.me/{{ $dealer['whatsapp'] }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2 text-accent" aria-hidden="true"></i>Chat WhatsApp</a></li>
                     @endif
                     @if ($dealer['email'])
-                        <li><a href="mailto:{{ $dealer['email'] }}" class="text-break">{{ $dealer['email'] }}</a></li>
+                        <li><a href="mailto:{{ $dealer['email'] }}" class="text-break"><i class="bi bi-envelope me-2 text-accent" aria-hidden="true"></i>{{ $dealer['email'] }}</a></li>
                     @endif
                     <li>
-                        <span class="d-block footer-muted">Jam Operasional</span>
+                        <span class="d-block footer-muted"><i class="bi bi-clock me-1" aria-hidden="true"></i>Jam Operasional</span>
                         {{ $dealer['hours'] ?: '-' }}
                     </li>
                 </ul>
@@ -73,7 +73,7 @@
             <nav class="footer-legal" aria-label="Informasi hukum">
                 <a href="{{ route('privacy') }}" class="footer-bottom-link">Kebijakan Privasi</a>
                 <a href="{{ route('terms') }}" class="footer-bottom-link">Syarat &amp; Ketentuan</a>
-                <a href="#top" class="footer-bottom-link">Kembali ke atas</a>
+                <a href="#top" class="footer-bottom-link footer-top-link"><i class="bi bi-arrow-up me-1" aria-hidden="true"></i>Kembali ke atas</a>
             </nav>
         </div>
     </div>

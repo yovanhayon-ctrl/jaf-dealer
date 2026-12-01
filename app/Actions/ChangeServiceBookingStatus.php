@@ -65,12 +65,12 @@ class ChangeServiceBookingStatus
         if ($status !== null && $updated->wasChanged('status')) {
             Notifier::send($updated->user, new ServiceBookingStatusChanged($updated));
 
-            if ($status === ServiceBooking::STATUS_CONFIRMED && $updated->mechanic_id !== null) {
-                Notifier::send($updated->loadMissing('mechanic')->mechanic, new MechanicJobAssigned($updated));
+            if ($status === ServiceBooking::STATUS_CONFIRMED) {
+                MechanicJobAssigned::sendToAssignedMechanic($updated);
             }
 
-            if ($status === ServiceBooking::STATUS_COMPLETED && $updated->mechanic_id !== null) {
-                Notifier::send($updated->loadMissing('mechanic')->mechanic, new MechanicJobAssigned($updated, 'Pekerjaan Servis Selesai'));
+            if ($status === ServiceBooking::STATUS_COMPLETED) {
+                MechanicJobAssigned::sendToAssignedMechanic($updated, 'Pekerjaan Servis Selesai');
             }
         }
 

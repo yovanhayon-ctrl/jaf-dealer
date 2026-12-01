@@ -4,9 +4,9 @@
     $detailUrl = route('spare-parts.show', $part);
 @endphp
 
-<article class="card car-card card-hover h-100">
-    <div class="spare-part-card-media">
-        <a href="{{ $detailUrl }}" tabindex="-1" aria-hidden="true">
+<article class="card car-card spare-part-card card-hover h-100">
+    <div @class(['spare-part-card-media', 'has-image' => (bool) $part->image])>
+        <a href="{{ $detailUrl }}" class="spare-part-card-link" tabindex="-1" aria-hidden="true">
             @if ($part->image)
                 <img src="{{ $part->imageUrl() }}" alt="{{ $part->name }}" class="spare-part-card-img" loading="lazy" referrerpolicy="no-referrer">
             @else
@@ -16,16 +16,17 @@
             @endif
         </a>
 
-        <div class="car-card-badges">
-            <span class="spare-part-badge-category">{{ $part->categoryLabel() }}</span>
-            @if ($part->isOutOfStock())
-                <span class="badge rounded-pill badge-status-red" style="font-size: 11px; padding: 3px 8px;">Stok Habis</span>
-            @endif
-        </div>
+        @if ($part->isOutOfStock())
+            <div class="car-card-badges">
+                <span class="badge rounded-pill badge-status-red">Stok Habis</span>
+            </div>
+        @endif
     </div>
 
     <div class="card-body d-flex flex-column p-3">
-        <p class="small text-muted mb-1 font-monospace">{{ $part->part_number }}</p>
+        <p class="small text-muted mb-1 text-truncate">
+            <span class="font-monospace">{{ $part->part_number }}</span> &middot; {{ $part->categoryLabel() }}
+        </p>
         <h3 class="h6 mb-2 car-card-title">
             <a href="{{ $detailUrl }}" class="stretched-link text-reset text-decoration-none">{{ $part->name }}</a>
         </h3>
@@ -41,27 +42,21 @@
         @endif
 
         <div class="mt-auto">
-            <div class="d-flex align-items-baseline gap-1 mb-1">
-                <span class="price-final">{{ $part->formattedPrice() }}</span>
-                <span class="small text-muted">/ {{ $part->unit }}</span>
+            <div class="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-baseline gap-1 text-truncate">
+                    <span class="price-final">{{ $part->formattedPrice() }}</span>
+                    <span class="small text-muted">/ {{ $part->unit }}</span>
+                </div>
+                <span @class(['small text-nowrap', 'text-danger fw-semibold' => $part->isOutOfStock(), 'text-muted' => ! $part->isOutOfStock()])>
+                    @if ($part->isOutOfStock())
+                        Stok habis
+                    @else
+                        Stok <span class="fw-semibold text-body">{{ $part->stock }}</span>
+                    @endif
+                </span>
             </div>
 
-            <p class="small text-body mb-3">
-                @if ($part->isOutOfStock())
-                    <span class="text-danger fw-semibold"><i class="bi bi-x-circle me-1"></i>Stok habis</span>
-                @else
-                    <i class="bi bi-box-seam me-1 text-muted"></i>Stok: <span class="fw-semibold">{{ $part->stock }}</span>
-                @endif
-            </p>
-
-            <div class="d-flex gap-2">
-                <a href="{{ $detailUrl }}" class="btn btn-outline-primary btn-sm flex-grow-1">Detail</a>
-                @if ($orderUrl = $part->whatsappOrderUrl())
-                    <a href="{{ $orderUrl }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm position-relative z-2" title="Pesan via WhatsApp">
-                        <i class="bi bi-whatsapp"></i> Pesan
-                    </a>
-                @endif
-            </div>
+            <a href="{{ $detailUrl }}" class="btn btn-accent btn-sm w-100">Detail</a>
         </div>
     </div>
 </article>

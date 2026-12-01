@@ -8,6 +8,7 @@ use App\Models\PurchaseRequest;
 use App\Models\ServiceBooking;
 use App\Models\TestDrive;
 use App\Models\Testimonial;
+use App\Support\StaffNotificationScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,8 @@ class NotificationController extends Controller
 
     public function index(Request $request): View
     {
+        StaffNotificationScope::pruneInvalidFor($request->user());
+
         $notifications = $request->user()->notifications()->paginate(self::PER_PAGE);
 
         return view('admin.notifications.index', [

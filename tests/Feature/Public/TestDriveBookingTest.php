@@ -11,6 +11,7 @@ use App\Models\TestDrive;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -95,7 +96,7 @@ class TestDriveBookingTest extends TestCase
         ])->assertRedirect(route('verification.notice'));
 
         $user = User::firstWhere('email', 'sinta@example.test');
-        $verifyUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+        $verifyUrl = URL::temporarySignedRoute(
             'verification.verify',
             now()->addMinutes(60),
             ['id' => $user->id, 'hash' => sha1($user->getEmailForVerification())]

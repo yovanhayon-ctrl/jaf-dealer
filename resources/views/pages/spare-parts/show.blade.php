@@ -64,8 +64,8 @@
             {{-- Kolom Kanan: Rincian Produk, Harga, & Pemesanan (col-lg-7) --}}
             <div class="col-lg-7">
                 <div class="car-detail-info">
-                    <p class="text-muted mb-1">{{ $sparePart->categoryLabel() }} · <span class="font-monospace">SKU: {{ $sparePart->part_number }}</span></p>
-                    <h1 class="h2 mb-2">{{ $sparePart->name }}</h1>
+                    <p class="home-kicker mb-1">{{ $sparePart->categoryLabel() }} · <span class="font-monospace">SKU: {{ $sparePart->part_number }}</span></p>
+                    <h1 class="home-section-display mb-2">{{ $sparePart->name }}</h1>
 
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span class="badge-subtle-soft">{{ $sparePart->categoryLabel() }}</span>
@@ -136,11 +136,11 @@
                     <div class="d-flex flex-column mb-4" style="gap: 10px;">
                         @if ($sparePart->inStock())
                             @if ($whatsappUrl)
-                                <a href="{{ $whatsappUrl }}" id="btnWhatsAppOrder" target="_blank" rel="noopener" class="btn btn-primary btn-lg w-100">
+                                <a href="{{ $whatsappUrl }}" id="btnWhatsAppOrder" target="_blank" rel="noopener" class="btn btn-accent btn-lg w-100">
                                     <i class="bi bi-whatsapp"></i> Pesan Sekarang via WhatsApp
                                 </a>
                             @endif
-                            <a href="{{ route('service-bookings.create', ['part_id' => $sparePart->id, 'qty' => 1]) }}" id="btnBookingService" class="btn btn-outline-secondary w-100">
+                            <a href="{{ route('service-bookings.create', ['part_id' => $sparePart->id, 'qty' => 1]) }}" id="btnBookingService" class="btn btn-outline-surface w-100">
                                 <i class="bi bi-wrench"></i> Booking Pasang di Bengkel
                             </a>
                         @else
@@ -148,7 +148,7 @@
                                 <i class="bi bi-slash-circle"></i> Stok Habis
                             </button>
                             @if ($whatsappUrl)
-                                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100">
+                                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="btn btn-outline-surface w-100">
                                     <i class="bi bi-whatsapp"></i> Tanya Ketersediaan via WhatsApp
                                 </a>
                             @endif
@@ -175,7 +175,7 @@
         </div>
 
         {{-- Kotak Deskripsi & Spesifikasi Teknis --}}
-        <div class="card rounded-4 border shadow-sm mb-5">
+        <div class="card mb-5">
             <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center">
                 <i class="bi bi-card-text text-accent fs-5 me-2"></i>
                 <h2 class="h5 mb-0 fw-bold">Deskripsi &amp; Spesifikasi Teknis</h2>
@@ -247,7 +247,8 @@
             <div class="mt-5 border-top pt-4">
                 <div class="d-flex justify-content-between align-items-end mb-3">
                     <div>
-                        <h2 class="h4 mb-1">Suku Cadang Terkait</h2>
+                        <p class="home-kicker mb-1">Rekomendasi Terkait</p>
+                        <h2 class="home-section-display mb-1">Suku Cadang Terkait</h2>
                         <p class="text-muted small mb-0">Rekomendasi part lain dalam kategori {{ $sparePart->categoryLabel() }}</p>
                     </div>
                     <a href="{{ route('spare-parts.index', ['kategori' => $sparePart->category]) }}" class="small fw-semibold">

@@ -73,9 +73,9 @@
 
             <div class="d-flex gap-2">
                 @if ($detailUrl)
-                    <a href="{{ $detailUrl }}" class="btn btn-outline-primary btn-sm flex-grow-1">Detail</a>
+                    <a href="{{ $detailUrl }}" class="btn btn-accent btn-sm flex-grow-1">Detail</a>
                 @else
-                    <span class="btn btn-outline-primary btn-sm flex-grow-1 disabled" aria-disabled="true">Detail</span>
+                    <span class="btn btn-accent btn-sm flex-grow-1 disabled" aria-disabled="true">Detail</span>
                 @endif
                 {{-- Di atas stretched-link judul agar tombol tetap bisa diklik. --}}
                 <x-compare-button :car="$car" class="car-card-compare" />

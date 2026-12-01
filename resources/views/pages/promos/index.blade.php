@@ -13,11 +13,12 @@
 
         <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
             <div>
-                <h1 class="h3 mb-1">Promo Berjalan</h1>
+                <p class="home-kicker mb-1">Penawaran Terbatas</p>
+                <h1 class="home-section-display mb-1">Promo Berjalan</h1>
                 <p class="text-muted mb-0">Penawaran yang berlaku hari ini. Promo yang paling cepat berakhir tampil lebih dulu.</p>
             </div>
 
-            <ul class="nav nav-pills small flex-nowrap text-nowrap flex-shrink-0" aria-label="Jenis promo">
+            <ul class="nav nav-pills promo-filter-pills small flex-nowrap text-nowrap flex-shrink-0 gap-2" aria-label="Jenis promo">
                 @foreach ($tabs as $value => $label)
                     @php($isActive = (string) $type === (string) $value)
                     <li class="nav-item">
@@ -30,10 +31,10 @@
         </div>
 
         @if ($promos->isEmpty())
-            <div class="card">
+            <div class="card promo-card">
                 <x-empty-state icon="bi-percent" title="Belum ada promo berjalan"
                                :message="$type ? 'Tidak ada promo jenis ini yang sedang berjalan.' : 'Nantikan penawaran menarik dari kami.'">
-                    <a href="{{ route('cars.index') }}" class="btn btn-primary btn-sm">Lihat Mobil</a>
+                    <a href="{{ route('cars.index') }}" class="btn btn-accent btn-sm">Lihat Mobil</a>
                 </x-empty-state>
             </div>
         @else

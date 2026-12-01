@@ -11,15 +11,16 @@
     <div class="container py-4">
         @include('partials.public-breadcrumb', ['items' => [['label' => 'Bandingkan Mobil']]])
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
             <div>
-                <h1 class="h3 mb-1">Bandingkan Mobil</h1>
+                <p class="home-kicker mb-1">Perbandingan Spesifikasi</p>
+                <h1 class="home-section-display mb-1">Bandingkan Mobil</h1>
                 <p class="text-muted small mb-0">Pilih hingga {{ $max }} mobil dari katalog dengan tombol <strong>Bandingkan</strong>.</p>
             </div>
             @if ($rows->isNotEmpty())
                 <div class="d-flex gap-2">
                     @if ($rows->count() < $max)
-                        <a href="{{ route('cars.index') }}" class="btn btn-outline-primary btn-sm">
+                        <a href="{{ route('cars.index') }}" class="btn btn-outline-surface btn-sm">
                             <i class="bi bi-plus-lg"></i>Tambah Mobil
                         </a>
                     @endif
@@ -38,7 +39,7 @@
             <div class="card">
                 <x-empty-state icon="bi-arrow-left-right icon-flip-x" title="Belum ada mobil yang dibandingkan"
                                message="Tekan tombol Bandingkan pada kartu mobil untuk memilih 2-{{ $max }} mobil.">
-                    <a href="{{ route('cars.index') }}" class="btn btn-primary btn-sm">Lihat Mobil</a>
+                    <a href="{{ route('cars.index') }}" class="btn btn-accent btn-sm">Lihat Mobil</a>
                 </x-empty-state>
             </div>
         @else
@@ -225,7 +226,7 @@
                                                 </a>
                                             @endif
                                             @if (Route::has('test-drives.create') && $car->canBeTestDriven() && ! auth()->user()?->isStaff())
-                                                <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="btn btn-outline-primary btn-sm">
+                                                <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="btn btn-outline-surface btn-sm">
                                                     <i class="bi bi-calendar-check"></i>Test Drive
                                                 </a>
                                             @endif

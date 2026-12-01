@@ -81,7 +81,7 @@ class ServiceBookingTest extends TestCase
         $this->get(route('services.index'))
             ->assertOk()
             ->assertSee('<title>Servis &amp; Perawatan', false)
-            ->assertSeeInOrder(['Servis Berkala', 'Rp 450.000', '±120 menit', 'Suku Cadang', 'hubungi dealer'])
+            ->assertSeeInOrder(['±120 menit', 'Servis Berkala', 'Rp 450.000', 'Suku Cadang', 'hubungi dealer'])
             ->assertDontSee('Layanan Lama')
             ->assertSee('href="'.route('service-bookings.create', ['layanan' => 'servis-berkala']).'"', false)
             ->assertSee('08:00-16:00 WIB');
@@ -184,6 +184,9 @@ class ServiceBookingTest extends TestCase
             'layanan kosong' => [['service_id' => ''], 'service_id'],
             'layanan tidak ada' => [['service_id' => 999], 'service_id'],
             'model kosong' => [['vehicle_model' => '  '], 'vehicle_model'],
+            'model terlalu pendek' => [['vehicle_model' => 'A'], 'vehicle_model'],
+            'model hanya angka' => [['vehicle_model' => '123456'], 'vehicle_model'],
+            'model karakter berulang' => [['vehicle_model' => 'aaaaaaaa'], 'vehicle_model'],
             'model terlalu panjang' => [['vehicle_model' => str_repeat('a', 101)], 'vehicle_model'],
             'plat kosong' => [['plate_number' => ''], 'plate_number'],
             'plat tidak valid' => [['plate_number' => '1234 ABC'], 'plate_number'],

@@ -24,14 +24,17 @@
 
         <div class="row justify-content-center">
             <div class="col-lg-8 col-xl-7">
-                <h1 class="h3 mb-1">Ajukan Pembelian</h1>
-                <p class="text-muted mb-4">Pilih metode pembayaran dan lengkapi data Anda. Tim kami akan menghubungi lewat WhatsApp untuk proses selanjutnya.</p>
+                <div class="mb-4">
+                    <p class="home-kicker mb-1">Pengajuan Unit</p>
+                    <h1 class="home-section-display mb-1">Ajukan Pembelian</h1>
+                    <p class="text-muted mb-0">Pilih metode pembayaran dan lengkapi data Anda. Tim kami akan menghubungi lewat WhatsApp untuk proses selanjutnya.</p>
+                </div>
 
                 @php
                     $activeColorName = old('color', $selectedColor);
                     $initialImage = ($activeColorName !== '' ? $car->images->firstWhere('color_name', $activeColorName) : null) ?? $car->primaryImage;
                 @endphp
-                <div class="card test-drive-car-summary mb-4">
+                <div class="card purchase-card test-drive-car-summary mb-4">
                     <div class="card-body d-flex align-items-center gap-3 p-3">
                         @if ($initialImage)
                             <img id="purchaseCarThumb" src="{{ $initialImage->thumb_url }}" alt="{{ $title }}" class="test-drive-car-thumb">
@@ -43,7 +46,7 @@
                             <p class="fw-semibold font-heading mb-0">{{ $car->name }} {{ $car->year }}</p>
                             <p class="mb-0">
                                 @if ($car->hasPromoPrice())
-                                    <del class="price-old small me-1"><x-price :amount="$car->price" /></del>
+                                    <del class="price-old small me-1" id="purchaseOldPrice" data-base-raw-price="{{ $car->price }}"><x-price :amount="$car->priceForColor($activeColorName)" /></del>
                                 @endif
                                 <span id="purchaseCarPrice"><x-price :amount="$price" class="fw-bold text-accent" /></span>
                             </p>
@@ -80,7 +83,7 @@
                         </div>
                     @enderror
 
-                    <div class="card">
+                    <div class="card purchase-card purchase-form-card">
                         <div class="card-body p-3 p-lg-4">
                             <form method="POST" action="{{ route('purchase-requests.store', $car) }}" novalidate data-disable-on-submit
                                   data-purchase-form
@@ -94,7 +97,7 @@
 
                                 @if (!empty($colorSwatches))
                                     <div class="mb-3">
-                                        <label for="color" class="form-label fs-6">Pilihan Warna Mobil<span class="text-danger ms-1" aria-hidden="true">*</span></label>
+                                        <label for="color" class="form-label">Pilihan Warna Mobil<span class="text-danger ms-1" aria-hidden="true">*</span></label>
                                         <select id="color" name="color" @class(['form-select', 'is-invalid' => $errors->has('color')]) required>
                                             <option value="" data-extra-price="0" data-thumb-url="{{ $car->primaryImage?->thumb_url }}">-- Pilih Warna Mobil --</option>
                                             @foreach ($colorSwatches as $swatch)
@@ -125,7 +128,7 @@
                                 @endif
 
                                 <fieldset class="mb-3">
-                                    <legend class="form-label fs-6">Metode Pembayaran<span class="text-danger ms-1" aria-hidden="true">*</span></legend>
+                                    <legend class="form-label">Metode Pembayaran<span class="text-danger ms-1" aria-hidden="true">*</span></legend>
                                     <div class="d-flex flex-wrap gap-3">
                                         @foreach (PurchaseRequest::PAYMENT_METHOD_LABELS as $value => $label)
                                             <div class="form-check">
@@ -140,7 +143,7 @@
                                     @enderror
                                 </fieldset>
 
-                                <div class="border rounded-3 p-3 mb-3" data-credit-fields>
+                                <div class="purchase-credit-box rounded-3 p-3 mb-3" data-credit-fields>
                                     <p class="small text-muted mb-3">Isi bagian ini bila memilih <strong>Kredit</strong>.</p>
                                     <div class="row g-3">
                                         <div class="col-sm-6">
@@ -154,9 +157,9 @@
                                         </div>
                                     </div>
 
-                                    <div class="bg-section rounded-3 p-3 d-none" data-purchase-preview>
+                                    <div class="purchase-preview-box rounded-3 p-3 d-none" data-purchase-preview>
                                         <p class="small fw-semibold mb-1">Perkiraan cicilan</p>
-                                        <p class="h4 fw-bold text-accent mb-1"><span data-preview="monthly_installment"></span><span class="fs-6 text-muted fw-normal">/bulan</span></p>
+                                        <p class="h4 fw-bold text-accent mb-1 font-heading"><span data-preview="monthly_installment"></span><span class="fs-6 text-muted fw-normal">/bulan</span></p>
                                         <p class="small text-muted mb-0">
                                             selama <span data-preview="tenor_months"></span> bulan, pokok <span data-preview="principal"></span>,
                                             total <span data-preview="total_payment"></span>
@@ -170,7 +173,9 @@
 
                                 <x-form.textarea name="address" label="Alamat Lengkap" required rows="3"
                                                  maxlength="{{ PurchaseRequestRequest::MAX_ADDRESS_LENGTH }}"
-                                                 help="Untuk keperluan dokumen dan pengiriman unit." />
+                                                 data-purchase-address
+                                                 placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 05, Kel. Mekarwangi, Bandung"
+                                                 help="Cantumkan nama jalan/komplek, nomor rumah, RT/RW, dan kota untuk keperluan dokumen serta pengiriman unit." />
 
                                 <x-form.textarea name="notes" label="Catatan (opsional)" rows="2"
                                                  maxlength="{{ PurchaseRequestRequest::MAX_NOTES_LENGTH }}"

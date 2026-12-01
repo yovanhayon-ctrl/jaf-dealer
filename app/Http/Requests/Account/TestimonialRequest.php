@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Account;
 
+use App\Http\Requests\Concerns\ValidatesHumanText;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -27,7 +28,13 @@ class TestimonialRequest extends FormRequest
     {
         return [
             'rating' => ['required', 'integer', 'between:'.Testimonial::MIN_RATING.','.Testimonial::MAX_RATING],
-            'comment' => ['required', 'string', 'min:20', 'max:1000'],
+            'comment' => [
+                'required',
+                'string',
+                'min:20',
+                'max:1000',
+                ValidatesHumanText::noExtremeRepeatClosure('Ulasan tidak valid karena mengandung pengulangan karakter berlebihan.'),
+            ],
         ];
     }
 

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Actions\BookService;
 use App\Http\Requests\ServiceBookingRequest;
+use App\Models\PurchaseRequest;
 use App\Models\Service;
 use App\Models\ServiceBooking;
+use App\Models\SparePart;
 use App\Models\User;
 use App\Notifications\Admin\AdminActivityNotification;
 use App\Notifications\Admin\ServiceBookingActivity;
@@ -39,7 +41,7 @@ class ServiceBookingController extends Controller
         $prefilledComplaint = null;
 
         if ($request->filled('part_id')) {
-            $selectedPart = \App\Models\SparePart::query()->active()->find($request->query('part_id'));
+            $selectedPart = SparePart::query()->active()->find($request->query('part_id'));
             if ($selectedPart) {
                 $selectedPartQty = max(1, (int) $request->query('qty', 1));
                 if ($selectedService === null) {
@@ -54,7 +56,7 @@ class ServiceBookingController extends Controller
         $userVehicles = collect();
         if ($request->user()) {
             // Dari purchase requests (mobil yang dibeli customer di dealer)
-            $purchases = \App\Models\PurchaseRequest::query()
+            $purchases = PurchaseRequest::query()
                 ->where('user_id', $request->user()->id)
                 ->with('car.brand')
                 ->latest('id')

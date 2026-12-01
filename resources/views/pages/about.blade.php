@@ -36,6 +36,7 @@
 
         <div class="row g-4 g-lg-5 align-items-center mb-5">
             <div class="col-lg-7">
+                <p class="home-kicker mb-1">Profil Dealer</p>
                 <h2 class="h4 mb-3">Siapa Kami</h2>
                 @if (filled($dealer['about_text']))
                     {{-- Teks dari Admin > Pengaturan: paragraf dipisah baris kosong. --}}
@@ -66,11 +67,17 @@
             </div>
         </div>
 
+        <p class="home-kicker mb-1">Layanan &amp; Koleksi</p>
         <h2 class="h4 mb-3">Yang Kami Tawarkan</h2>
         <ul class="about-offers list-unstyled mb-5">
             @foreach ($offers as [$icon, $heading, $text, $route, $query])
                 <li class="about-offer">
-                    <h3 class="h5 mb-1">{{ $heading }}</h3>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="about-offer-icon" aria-hidden="true">
+                            <i class="bi {{ $icon }}"></i>
+                        </span>
+                        <h3 class="h5 mb-0">{{ $heading }}</h3>
+                    </div>
                     <p class="text-muted mb-0">{{ $text }}</p>
                     @if (Route::has($route))
                         <a href="{{ route($route, $query) }}" class="car-detail-link text-nowrap">Lihat<i class="bi bi-arrow-right ms-1"></i><span class="visually-hidden"> {{ $heading }}</span></a>
@@ -79,20 +86,26 @@
             @endforeach
         </ul>
 
+        <p class="home-kicker mb-1">Alur Pembelian</p>
         <h2 class="h4 mb-3">Dari Menemukan hingga Membeli</h2>
         <ol class="about-steps list-unstyled mb-5">
             @foreach ($journey as [$icon, $heading, $text])
                 <li>
+                    <span class="about-step-icon" aria-hidden="true">
+                        <i class="bi {{ $icon }}"></i>
+                    </span>
                     <p class="fw-semibold mb-1">{{ $heading }}</p>
                     <p class="small text-muted mb-0">{{ $text }}</p>
                 </li>
             @endforeach
         </ol>
 
-        <p class="small text-muted mb-0">
-            <i class="bi bi-info-circle me-1"></i>{{ $dealer['name'] }} adalah konsep dealer fiktif untuk kebutuhan akademik dan demonstrasi aplikasi;
-            tidak mewakili dealer resmi Nissan.
-        </p>
+        <div class="about-disclaimer">
+            <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle me-2 text-accent" aria-hidden="true"></i>{{ $dealer['name'] }} adalah konsep dealer fiktif untuk kebutuhan akademik dan demonstrasi aplikasi;
+                tidak mewakili dealer resmi Nissan.
+            </p>
+        </div>
     </div>
 
     @include('partials.help-band', ['title' => 'Siap menemukan Nissan impian Anda?'])

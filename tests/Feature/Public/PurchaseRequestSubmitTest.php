@@ -167,6 +167,10 @@ class PurchaseRequestSubmitTest extends TestCase
             'nomor tidak valid' => [['phone' => '021555'], 'phone'],
             'alamat kosong' => [['address' => '   '], 'address'],
             'alamat terlalu pendek' => [['address' => 'Bandung'], 'address'],
+            'alamat hanya angka berulang' => [['address' => '1333333333333333333221212312'], 'address'],
+            'alamat angka acak panjang' => [['address' => '12345678901234'], 'address'],
+            'alamat huruf tunggal berulang' => [['address' => 'aaaaaaaaaaaaaaa'], 'address'],
+            'alamat satu kata dan angka' => [['address' => 'Jalan 1234567890'], 'address'],
             'alamat terlalu panjang' => [['address' => str_repeat('a', 501)], 'address'],
             'catatan terlalu panjang' => [['notes' => str_repeat('a', 501)], 'notes'],
         ];

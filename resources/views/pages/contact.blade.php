@@ -17,24 +17,25 @@
     <div class="container py-4">
         @include('partials.public-breadcrumb', ['items' => [['label' => 'Kontak']]])
 
-        <h1 class="h3 mb-1">Hubungi Kami</h1>
+        <p class="home-kicker mb-1">Layanan Pelanggan</p>
+        <h1 class="home-section-display mb-1">Hubungi Kami</h1>
         <p class="text-muted mb-4">Ada pertanyaan tentang mobil, kredit, atau servis? Tim {{ $dealer['name'] }} siap membantu.</p>
 
         <div class="row g-4">
             <div class="col-lg-5">
-                <div class="card mb-4">
+                <div class="card contact-card mb-4">
                     <div class="card-body p-4">
                         @if ($items === [])
                             <p class="text-muted mb-0">Informasi kontak belum tersedia.</p>
                         @else
-                            <ul class="list-unstyled mb-0">
+                            <ul class="contact-info-list list-unstyled mb-0">
                                 @foreach ($items as [$icon, $label, $value, $url])
-                                    <li @class(['d-flex gap-3', 'mb-3' => ! $loop->last])>
-                                        <span class="service-card-icon flex-shrink-0" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                                    <li class="contact-info-item d-flex align-items-start gap-3">
+                                        <span class="contact-icon-badge flex-shrink-0" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
                                         <div class="min-w-0">
                                             <p class="small text-muted mb-0">{{ $label }}</p>
                                             @if ($url)
-                                                <a href="{{ $url }}" class="fw-semibold text-break"
+                                                <a href="{{ $url }}" class="fw-semibold text-break text-decoration-none"
                                                    @if (str_starts_with($url, 'https://')) target="_blank" rel="noopener" @endif>{{ $value }}</a>
                                             @else
                                                 <p class="fw-semibold mb-0">{{ $value }}</p>
@@ -47,17 +48,23 @@
                     </div>
                 </div>
 
-                {{-- WhatsApp cukup di daftar kontak di atas; pintasan berupa tautan teks. --}}
-                <h2 class="h6 mb-2">Butuh sesuatu yang lebih cepat?</h2>
-                <ul class="list-unstyled mb-0">
+                {{-- WhatsApp cukup di daftar kontak di atas; pintasan berupa tautan cepat. --}}
+                <h2 class="h6 mb-3">Butuh sesuatu yang lebih cepat?</h2>
+                <ul class="contact-quick-list list-unstyled mb-0">
                     @foreach ([
                         ['test-drives.create', 'bi-calendar-check', 'Booking Test Drive'],
                         ['services.index', 'bi-tools', 'Booking Servis'],
                         ['credit.index', 'bi-calculator', 'Simulasi Kredit'],
                     ] as [$route, $icon, $label])
                         @if (Route::has($route))
-                            <li class="mb-2">
-                                <a href="{{ route($route) }}" class="car-detail-link"><i class="bi {{ $icon }} me-2"></i>{{ $label }}</a>
+                            <li>
+                                <a href="{{ route($route) }}" class="contact-quick-link">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <span class="contact-quick-icon" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                                        <span class="fw-semibold">{{ $label }}</span>
+                                    </span>
+                                    <i class="bi bi-arrow-right text-muted" aria-hidden="true"></i>
+                                </a>
                             </li>
                         @endif
                     @endforeach
@@ -65,7 +72,7 @@
             </div>
 
             <div class="col-lg-7">
-                <div class="card h-100 overflow-hidden">
+                <div class="card contact-card h-100 overflow-hidden">
                     @if ($mapsUrl)
                         <iframe src="{{ $mapsUrl }}" title="Peta lokasi {{ $dealer['name'] }}" class="contact-map"
                                 loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>

@@ -79,8 +79,12 @@ class ServiceBookingStatusRequest extends FormRequest
 
                 $booking = $this->serviceBooking();
 
-                if ($this->input('status') === ServiceBooking::STATUS_IN_PROGRESS && $booking->preferred_date->isAfter(today())) {
-                    $validator->errors()->add('status', 'Servis belum bisa mulai dikerjakan sebelum tanggal jadwalnya ('.$booking->preferred_date->translatedFormat('d M Y').').');
+                if ($this->input('status') === ServiceBooking::STATUS_IN_PROGRESS) {
+                    if ($booking->preferred_date->isAfter(today())) {
+                        $validator->errors()->add('status', 'Servis belum bisa mulai dikerjakan sebelum tanggal jadwalnya ('.$booking->preferred_date->translatedFormat('d M Y').').');
+                    } elseif (($earliest = $booking->earliestStartAt()) !== null && now()->lt($earliest)) {
+                        $validator->errors()->add('status', 'Servis baru bisa mulai dikerjakan mendekati jadwal, paling cepat pukul '.$earliest->format('H:i').' WIB (1 jam sebelum jadwal '.$booking->timeLabel().' WIB).');
+                    }
                 }
             },
         ];

@@ -27,17 +27,47 @@ class ServiceSeeder extends Seeder
     {
         return [
             ['name' => 'Servis Berkala', 'price_from' => 450_000, 'duration_minutes' => 120,
-                'description' => 'Pemeriksaan rutin, penggantian oli dan filter, serta pengecekan komponen sesuai jadwal perawatan kendaraan.'],
+                'description' => implode("\n", [
+                    'Penggantian oli mesin dan filter oli',
+                    'Pembersihan atau penggantian filter udara dan filter AC',
+                    'Pengecekan sistem rem (kampas, cakram, dan minyak rem)',
+                    'Pemeriksaan cairan kendaraan (radiator coolant, minyak transmisi, air wiper)',
+                    'Pengecekan kelistrikan, busi, aki, dan kaki-kaki sesuai jadwal kilometer',
+                ])],
             ['name' => 'Inspeksi Kendaraan', 'price_from' => 250_000, 'duration_minutes' => 60,
-                'description' => 'Pengecekan mesin, rem, ban, aki, AC, dan komponen penting untuk mengetahui kondisi kendaraan lebih awal.'],
+                'description' => implode("\n", [
+                    'Pemeriksaan kondisi mesin, kebocoran oli, dan sistem pendingin',
+                    'Pengecekan rem, ban, suspensi, dan kaki-kaki',
+                    'Pengujian performa AC, lampu, dan kelistrikan utama',
+                    'Pemindaian diagnostik komputer (OBD/ECU scan) beserta laporan kondisi unit',
+                ])],
             ['name' => 'Perawatan Ringan', 'price_from' => 300_000, 'duration_minutes' => 90,
-                'description' => 'Perawatan atau penggantian komponen yang mengalami penurunan fungsi agar kendaraan tetap nyaman digunakan.'],
+                'description' => implode("\n", [
+                    'Tune-up ringan mesin dan pembersihan throttle body',
+                    'Pengecekan serta pembersihan busi dan filter udara',
+                    'Penyetelan komponen harian (rem tangan, belt, atau kopling)',
+                    'Penggantian komponen ringan yang mulai aus (karet wiper, bohlam, sekring)',
+                ])],
             ['name' => 'Ban & Aki', 'price_from' => 150_000, 'duration_minutes' => 60,
-                'description' => 'Pemeriksaan dan penggantian ban serta aki sesuai kondisi kendaraan untuk keamanan dan kenyamanan berkendara.'],
+                'description' => implode("\n", [
+                    'Pemeriksaan ketebalan alur, kondisi ban, dan tekanan angin',
+                    'Rotasi ban dan penyeimbangan (balancing) sesuai kebutuhan',
+                    'Pengujian tegangan, daya starter, dan kebersihan terminal aki',
+                    'Penggantian ban atau aki baru sesuai spesifikasi kendaraan',
+                ])],
             ['name' => 'Detailing', 'price_from' => 600_000, 'duration_minutes' => 180,
-                'description' => 'Perawatan kebersihan eksterior dan interior untuk menjaga tampilan kendaraan.'],
+                'description' => implode("\n", [
+                    'Cuci eksterior menyeluruh, pembersihan velg, dan penghilangan jamur kaca',
+                    'Poles bodi untuk mengangkat baret halus dan mengembalikan kilap cat',
+                    'Pembersihan mendalam interior (vakum, jok, dasbor, karpet, dan plafon)',
+                    'Pembersihan ruang mesin dan lapisan pelindung cat (wax/sealant)',
+                ])],
             ['name' => 'Suku Cadang', 'price_from' => null, 'duration_minutes' => null,
-                'description' => 'Penyediaan dan pemasangan suku cadang yang diperlukan untuk perawatan. Harga mengikuti komponen yang dibutuhkan.'],
+                'description' => implode("\n", [
+                    'Penyediaan suku cadang asli Nissan (genuine parts) bergaransi',
+                    'Pemasangan langsung oleh teknisi bengkel resmi',
+                    'Estimasi biaya mengikuti jenis komponen dan jasa pasang yang dibutuhkan',
+                ])],
         ];
     }
 }

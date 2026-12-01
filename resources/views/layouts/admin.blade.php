@@ -8,7 +8,7 @@
     @php($panelUser = auth()->user())
     @php($notificationRoute = $panelUser->isMechanic() ? 'mechanic.notifications' : 'admin.notifications')
     {{-- Dihitung sekali; dipakai lonceng topbar & menu sidebar. --}}
-    @php($adminUnreadNotifications = Route::has($notificationRoute.'.index') ? $panelUser->unreadNotifications()->count() : 0)
+    @php($adminUnreadNotifications = Route::has($notificationRoute.'.index') ? \App\Support\StaffNotificationScope::unreadCountFor($panelUser) : 0)
 
     <div class="admin-wrapper">
         @include('partials.admin-sidebar')

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Public;
 
+use App\Models\Service;
 use App\Models\SparePart;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,6 +14,8 @@ class SparePartCatalogTest extends TestCase
 
     public function test_tamu_dan_customer_bisa_mengakses_katalog_spare_part(): void
     {
+        config(['dealer.whatsapp' => '6281234567890']);
+
         $part = SparePart::factory()->create([
             'name' => 'Kampas Rem Depan Livina',
             'part_number' => 'D1060-1KA0A',
@@ -20,12 +23,14 @@ class SparePartCatalogTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Tamu (guest) bisa melihat
+        // Tamu (guest) bisa melihat kartu katalog tanpa tombol WhatsApp langsung
         $this->get(route('spare-parts.index'))
             ->assertOk()
             ->assertSee('Kampas Rem Depan Livina')
             ->assertSee('D1060-1KA0A')
             ->assertSee('Rp 450.000')
+            ->assertDontSee('Pesan via WhatsApp', false)
+            ->assertDontSee('https://wa.me/6281234567890?text=', false)
             ->assertSee('class="nav-link active" href="'.route('spare-parts.index').'"', false);
 
         // Customer login juga bisa melihat
@@ -242,7 +247,7 @@ class SparePartCatalogTest extends TestCase
             'is_active' => true,
         ]);
 
-        $service = \App\Models\Service::factory()->create([
+        $service = Service::factory()->create([
             'name' => 'Suku Cadang',
             'slug' => 'suku-cadang',
             'is_active' => true,

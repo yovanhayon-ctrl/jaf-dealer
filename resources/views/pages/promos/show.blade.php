@@ -20,19 +20,21 @@
             ['label' => $promo->title],
         ]])
 
-        <div class="row g-4">
-            <div class="col-lg-8">
-                <article class="card overflow-hidden">
-                    @if ($promo->image_url)
-                        <img src="{{ $promo->image_url }}" alt="{{ $promo->title }}" class="promo-card-img">
-                    @elseif ($car?->primaryImage)
-                        <img src="{{ $car->primaryImage->url }}" alt="{{ $car->brand->name }} {{ $car->name }} {{ $car->year }}" class="promo-card-img promo-detail-car-img">
-                    @else
-                        <div class="promo-card-img promo-card-placeholder" role="img" aria-label="Banner {{ $promo->title }}">
-                            <span class="promo-card-placeholder-label"><i class="bi bi-percent"></i>Promo</span>
-                            <span class="promo-card-placeholder-value">{{ \Illuminate\Support\Str::limit($promo->title, 40) }}</span>
-                        </div>
-                    @endif
+        <div class="row g-4 align-items-start">
+            <div @class([$car ? 'col-lg-7' : 'col-lg-7 mx-auto'])>
+                <article class="card promo-card promo-detail-card overflow-hidden">
+                    <div class="promo-detail-media">
+                        @if ($promo->image_url)
+                            <img src="{{ $promo->image_url }}" alt="{{ $promo->title }}" class="promo-card-img">
+                        @elseif ($car?->primaryImage)
+                            <img src="{{ $car->primaryImage->url }}" alt="{{ $car->brand->name }} {{ $car->name }} {{ $car->year }}" class="promo-card-img promo-detail-car-img">
+                        @else
+                            <div class="promo-card-img promo-card-placeholder" role="img" aria-label="Banner {{ $promo->title }}">
+                                <span class="promo-card-placeholder-label"><i class="bi bi-percent"></i>Promo</span>
+                                <span class="promo-card-placeholder-value">{{ \Illuminate\Support\Str::limit($promo->title, 40) }}</span>
+                            </div>
+                        @endif
+                    </div>
 
                     <div class="card-body p-4">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -46,8 +48,8 @@
                             @endif
                         </div>
 
-                        <h1 class="h3 mb-2">{{ $promo->title }}</h1>
-                        <p class="text-muted mb-3">
+                        <h1 class="home-section-display promo-detail-title mb-2">{{ $promo->title }}</h1>
+                        <p class="small text-muted mb-3">
                             <i class="bi bi-calendar-event me-1"></i>
                             {{ $promo->start_date->translatedFormat('d F Y') }} - {{ $promo->end_date->translatedFormat('d F Y') }}
                             @if ($remaining)
@@ -63,7 +65,7 @@
                         @endif
 
                         @if ($promo->description)
-                            <p class="mb-0" style="white-space: pre-line">{{ $promo->description }}</p>
+                            <p class="promo-detail-desc mb-0" style="white-space: pre-line">{{ $promo->description }}</p>
                         @endif
 
                         @if ($car)
@@ -82,7 +84,7 @@
                                             <i class="bi bi-cart-check"></i>Ajukan Pembelian
                                         </a>
                                     @endif
-                                    <a href="{{ route('cars.show', $car) }}" class="btn btn-outline-primary">
+                                    <a href="{{ route('cars.show', $car) }}" class="btn promo-btn-secondary">
                                         <i class="bi bi-car-front"></i>Lihat Detail Mobil
                                     </a>
                                 @else
@@ -92,42 +94,60 @@
                                 @endif
                             </div>
 
-                            <div class="d-flex flex-wrap gap-3 mt-3">
-                                @if ($car && $car->canBeTestDriven() && Route::has('test-drives.create'))
-                                    <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="car-detail-link">
-                                        <i class="bi bi-calendar-check me-1"></i>Booking Test Drive
-                                    </a>
-                                @endif
-                                @if ($car && Route::has('credit.index'))
-                                    <a href="{{ route('credit.index', ['mobil' => $car->slug]) }}" class="car-detail-link">
-                                        <i class="bi bi-calculator me-1"></i>Simulasi Kredit
-                                    </a>
-                                @endif
-                                @if ($whatsappUrl)
-                                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="car-detail-link">
-                                        <i class="bi bi-whatsapp me-1"></i>Tanya via WhatsApp
-                                    </a>
-                                @endif
-                            </div>
+                            @if (($car && $car->canBeTestDriven() && Route::has('test-drives.create')) || ($car && Route::has('credit.index')) || $whatsappUrl)
+                                <div class="d-flex flex-wrap gap-3 mt-3">
+                                    @if ($car && $car->canBeTestDriven() && Route::has('test-drives.create'))
+                                        <a href="{{ route('test-drives.create', ['mobil' => $car->slug]) }}" class="car-detail-link">
+                                            <i class="bi bi-calendar-check me-1"></i>Booking Test Drive
+                                        </a>
+                                    @endif
+                                    @if ($car && Route::has('credit.index'))
+                                        <a href="{{ route('credit.index', ['mobil' => $car->slug]) }}" class="car-detail-link">
+                                            <i class="bi bi-calculator me-1"></i>Simulasi Kredit
+                                        </a>
+                                    @endif
+                                    @if ($whatsappUrl)
+                                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="car-detail-link">
+                                            <i class="bi bi-whatsapp me-1"></i>Tanya via WhatsApp
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
                         @endunless
                     </div>
                 </article>
             </div>
 
-            <div class="col-lg-4">
-                @if ($car)
-                    <h2 class="h5 mb-3">Mobil promo</h2>
-                    <x-car-card :car="$car" class="h-auto mb-4" />
-                @endif
-
-                <h2 class="h5 mb-3">Promo lainnya</h2>
-                @forelse ($otherPromos as $other)
-                    <x-promo-card :promo="$other" :show-remaining="true" class="h-auto mb-3" />
-                @empty
-                    <p class="small text-muted">Belum ada promo lain yang sedang berjalan.</p>
-                @endforelse
-                <a href="{{ route('promos.index') }}" class="small fw-semibold">Semua promo <i class="bi bi-arrow-right"></i></a>
-            </div>
+            @if ($car)
+                <div class="col-lg-5">
+                    <p class="home-kicker mb-1">Unit Terkait</p>
+                    <h2 class="h5 font-heading fw-bold mb-3">Mobil promo</h2>
+                    <x-car-card :car="$car" class="h-auto" />
+                </div>
+            @endif
         </div>
+
+        <section class="mt-5 pt-2" aria-labelledby="promo-others-heading">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+                <div>
+                    <p class="home-kicker mb-1">Penawaran Lainnya</p>
+                    <h2 id="promo-others-heading" class="h4 font-heading fw-bold mb-0">Promo lainnya</h2>
+                </div>
+                <a href="{{ route('promos.index') }}" class="car-detail-link small fw-semibold text-nowrap">Semua promo <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+
+            @if ($otherPromos->isNotEmpty())
+                @php($otherColClass = $otherPromos->count() === 2 ? 'col-12 col-md-6 col-lg-6' : 'col-12 col-md-6 col-lg-4')
+                <div class="row g-4">
+                    @foreach ($otherPromos as $other)
+                        <div class="{{ $otherColClass }}">
+                            <x-promo-card :promo="$other" :show-remaining="true" />
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="small text-muted mb-0">Belum ada promo lain yang sedang berjalan.</p>
+            @endif
+        </section>
     </div>
 @endsection

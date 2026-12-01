@@ -13,6 +13,7 @@ use App\Notifications\Admin\PurchaseRequestActivity;
 use App\Notifications\Notifier;
 use App\Notifications\PurchaseRequestStatusChanged;
 use App\Support\PurchaseRequestPdf;
+use App\Support\StaffNotificationScope;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -166,10 +167,12 @@ class PurchaseRequestController extends Controller
         ], ['sales_id.required' => 'Pilih sales.', 'sales_id.exists' => 'Sales tidak ditemukan atau sudah nonaktif.']);
 
         $sales = User::findOrFail($validated['sales_id']);
-        $changed = (int) $purchaseRequest->sales_id !== $sales->id;
+        $previousSalesId = $purchaseRequest->sales_id !== null ? (int) $purchaseRequest->sales_id : null;
+        $changed = $previousSalesId !== $sales->id;
         $purchaseRequest->update(['sales_id' => $sales->id]);
 
         if ($changed) {
+            StaffNotificationScope::revokeForPreviousAssignee($previousSalesId, $purchaseRequest);
             Notifier::send($sales, new PurchaseRequestActivity($purchaseRequest, AdminActivityNotification::ASSIGNED));
         }
 

@@ -99,7 +99,7 @@ class SettingTest extends TestCase
 
         $this->get(route('home'))
             ->assertSee('Promo Oktober')
-            ->assertSee('Serena e-Power sudah tiba.')
+            ->assertSeeText('Serena e-Power sudah tiba.')
             // Teks di bawah judul dikosongkan: kembali ke teks bawaan.
             ->assertSee('Lihat stok, hitung cicilan, dan jadwalkan test drive langsung dari sini.')
             ->assertSee('JAF Nissan Kupang');
@@ -193,10 +193,14 @@ class SettingTest extends TestCase
             ->assertSee('hero-mode-showcase', false)
             ->assertSee('has-showcase', false)
             ->assertSee('col-lg-5 px-0', false)
-            ->assertSee('hero-showcase-stage', false)
-            ->assertSee('hero-showcase-video', false)
+            ->assertSee('hero-showcase-stage is-interactive', false)
+            ->assertSee('data-showcase-360', false)
+            ->assertSee('hero-showcase-frame', false)
+            ->assertSee('hero-showcase-hint', false)
             ->assertSee('hero-showcase-fade', false)
-            ->assertSee('videos/Nissan_GTR_JAF_Turntable_360_Loop.mp4', false)
+            ->assertSee('images/gtr_360_frames/frame_00.webp', false)
+            ->assertSee('Geser untuk putar 360°')
+            ->assertDontSee('hero-showcase-video', false)
             ->assertDontSee('has-banner', false)
             ->assertDontSee('data-hero-videos', false);
     }
@@ -240,9 +244,10 @@ class SettingTest extends TestCase
         $this->assertNull(Setting::find('hero.showcase_video'));
         Storage::disk('public')->assertMissing($secondVideo);
 
-        // Beranda kembali memutar video bawaan
+        // Beranda kembali menampilkan viewer 360 interaktif bawaan
         $this->get(route('home'))
-            ->assertSee('videos/Nissan_GTR_JAF_Turntable_360_Loop.mp4', false);
+            ->assertSee('images/gtr_360_frames/frame_00.webp', false)
+            ->assertSee('data-showcase-360', false);
     }
 
     public function test_perubahan_rekening_diberitahukan_ke_owner_lain(): void

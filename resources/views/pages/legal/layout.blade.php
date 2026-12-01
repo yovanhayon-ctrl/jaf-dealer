@@ -10,7 +10,8 @@
             @include('partials.public-breadcrumb', ['items' => [['label' => $pageTitle]]])
 
             <header class="mb-4">
-                <h1 class="h2 mb-2">{{ $pageTitle }}</h1>
+                <p class="home-kicker mb-1">Informasi Hukum</p>
+                <h1 class="home-section-display mb-2">{{ $pageTitle }}</h1>
                 <p class="text-muted mb-0">Berlaku sejak {{ $effectiveDate }}</p>
             </header>
 

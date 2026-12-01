@@ -391,7 +391,7 @@ class Car extends Model
             }
         }
 
-        return true;
+        return empty($this->color_palette);
     }
 
     /**

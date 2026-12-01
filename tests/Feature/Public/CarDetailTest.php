@@ -71,7 +71,7 @@ class CarDetailTest extends TestCase
         $response = $this->get('/mobil/toyota-avanza-2025')
             ->assertOk()
             ->assertSee('<title>Toyota Avanza 2025 | Dealer Maju</title>', false)
-            ->assertSee('<h1 class="h2 mb-2">Avanza 2025</h1>', false)
+            ->assertSee('<h1 class="home-section-display mb-2">Avanza 2025</h1>', false)
             ->assertSee('Toyota · MPV')
             ->assertSeeInOrder(['breadcrumb', route('home'), 'Beranda', route('cars.index'), 'Mobil', 'aria-current="page"', 'Toyota Avanza 2025'], false)
             ->assertSee('Stok:')

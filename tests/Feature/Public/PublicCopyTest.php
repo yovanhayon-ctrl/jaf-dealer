@@ -99,7 +99,7 @@ class PublicCopyTest extends TestCase
         $html = $this->get("/promo/{$promo->slug}")->assertOk()->getContent();
 
         $this->assertStringContainsString('car-card card-hover h-100 h-auto', $html);
-        $this->assertStringContainsString('promo-card card-hover h-100 overflow-hidden h-auto', $html);
+        $this->assertStringContainsString('promo-card card-hover h-100 overflow-hidden', $html);
         $this->assertStringNotContainsString('promo-card-img-empty', $html);
     }
 
@@ -126,6 +126,6 @@ class PublicCopyTest extends TestCase
         $html = $this->get('/servis')->assertOk()->getContent();
 
         $this->assertStringNotContainsString('service-card-icon', $html);
-        $this->assertSame(3, substr_count($html, 'class="btn btn-outline-primary btn-sm"'));
+        $this->assertSame(3, substr_count($html, 'class="btn btn-accent btn-sm w-100 service-book-btn d-inline-flex align-items-center justify-content-center gap-2"'));
     }
 }

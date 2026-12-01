@@ -19,7 +19,8 @@
 
         <div class="row justify-content-center">
             <div class="col-lg-7">
-                <h1 class="h3 mb-1">Kirim Bukti Pembayaran</h1>
+                <p class="home-kicker mb-1">Pembayaran Unit</p>
+                <h1 class="home-section-display mb-1">Kirim Bukti Pembayaran</h1>
                 <p class="text-muted mb-4">
                     Pembelian <span class="fw-semibold">{{ $carTitle }}</span> · {{ $purchaseRequest->paymentMethodLabel() }} ·
                     {{ $purchaseRequest->documentNumber() }}

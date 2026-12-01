@@ -383,6 +383,15 @@ class TestDriveManagementTest extends TestCase
             ->assertSessionHasErrors(['status' => 'Test drive belum bisa ditandai selesai sebelum tanggal jadwalnya (27 Sep 2026).']);
         $this->assertSame('confirmed', $future->fresh()->status);
 
+        // Hari jadwal tetapi sebelum batas 1 jam sebelum jam janji (00:23 WIB untuk jadwal 10:00 WIB).
+        $this->travelTo(Carbon::parse('2026-09-26 00:23:00', 'Asia/Jakarta'));
+        $this->actingAs($this->admin)->get(route('admin.test-drives.show', $today))
+            ->assertSee('pukul <strong>09:00 WIB</strong>', false);
+        $this->changeStatus($today, ['status' => 'completed'])
+            ->assertSessionHasErrors(['status' => 'Test drive baru bisa ditandai selesai mendekati jadwal, paling cepat pukul 09:00 WIB (1 jam sebelum jadwal 10:00 WIB).']);
+        $this->assertSame('confirmed', $today->fresh()->status);
+
+        $this->travelTo(Carbon::parse('2026-09-26 10:00:00', 'Asia/Jakarta'));
         $this->changeStatus($today, ['status' => 'completed'])->assertSessionHasNoErrors();
         $this->assertSame('completed', $today->fresh()->status);
     }

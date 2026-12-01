@@ -3,13 +3,13 @@
 <head>
     @include('partials.head')
 </head>
-<body id="top">
+<body id="top" @class(['is-home-page' => request()->routeIs('home')])>
     @include('partials.navbar')
 
     <main>
         {{-- Wadah pesan hanya dirender bila ada pesan, agar hero beranda menempel ke navbar. --}}
         @if (collect(['success', 'status', 'warning', 'error'])->contains(fn ($key) => session()->has($key)))
-            <div class="container pt-3 flash-wrapper">
+            <div @class(['container pt-3 flash-wrapper', 'pt-5 mt-4' => request()->routeIs('home')])>
                 @include('partials.flash')
             </div>
         @endif

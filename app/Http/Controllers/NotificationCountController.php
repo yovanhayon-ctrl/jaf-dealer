@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\StaffNotificationScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,7 @@ class NotificationCountController extends Controller
             ]);
         }
 
-        $unread = $user->unreadNotifications()->count();
+        $unread = StaffNotificationScope::unreadCountFor($user);
 
         return response()->json([
             'unread' => $unread,

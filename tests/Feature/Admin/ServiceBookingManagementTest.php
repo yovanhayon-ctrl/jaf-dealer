@@ -229,6 +229,14 @@ class ServiceBookingManagementTest extends TestCase
             ->assertSessionHasErrors(['status' => 'Servis belum bisa mulai dikerjakan sebelum tanggal jadwalnya (10 Okt 2026).']);
         $this->assertSame('confirmed', $booking->fresh()->status);
 
+        // Pada tanggal jadwalnya tetapi masih terlalu dini (00:23 WIB atau 07:59 WIB untuk jadwal 09:00 WIB).
+        $this->travelTo(Carbon::parse('2026-10-10 00:23:00', 'Asia/Jakarta'));
+        $this->actingAs($this->admin)->get(route('admin.service-bookings.show', $booking))
+            ->assertSee('pukul <strong>08:00 WIB</strong>', false);
+        $this->changeStatus($booking, ['status' => 'in_progress'])
+            ->assertSessionHasErrors(['status' => 'Servis baru bisa mulai dikerjakan mendekati jadwal, paling cepat pukul 08:00 WIB (1 jam sebelum jadwal 09:00 WIB).']);
+        $this->assertSame('confirmed', $booking->fresh()->status);
+
         $this->travelTo(Carbon::parse('2026-10-10 08:00:00', 'Asia/Jakarta'));
         $this->changeStatus($booking, ['status' => 'in_progress'])->assertSessionHasNoErrors();
         $this->assertSame('in_progress', $booking->fresh()->status);

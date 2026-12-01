@@ -52,8 +52,8 @@ class RescheduleBooking
 
         Notifier::send($updated->loadMissing('user')->user, new ScheduleChanged($updated));
 
-        if ($updated instanceof ServiceBooking && $updated->mechanic_id !== null) {
-            Notifier::send($updated->loadMissing('mechanic')->mechanic, new MechanicJobAssigned($updated, 'Jadwal Servis Diubah'));
+        if ($updated instanceof ServiceBooking) {
+            MechanicJobAssigned::sendToAssignedMechanic($updated, 'Jadwal Servis Diubah');
         }
 
         return $updated;

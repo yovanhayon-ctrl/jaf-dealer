@@ -21,24 +21,31 @@
             && ! str_contains($path, '..') && is_file(public_path($path)))
         ->map(fn ($path) => \App\Support\Asset::url(ltrim($path, '/')))
         ->values();
-    // Video showcase 360 (kanan): video kustom di storage disk public atau fallback bawaan di public/videos
+    // Showcase 360 (kanan): video kustom unggahan admin atau 60 frame WebP interaktif bawaan
     $customShowcaseVideo = filled($dealer['hero']['showcase_video'] ?? null)
         ? Storage::disk('public')->url($dealer['hero']['showcase_video'])
         : null;
-    $defaultShowcaseVideo = is_file(public_path('videos/Nissan_GTR_JAF_Turntable_360_Loop.mp4'))
-        ? \App\Support\Asset::url('videos/Nissan_GTR_JAF_Turntable_360_Loop.mp4')
-        : null;
-    $showcaseVideo = $heroBackground === 'showcase' ? ($customShowcaseVideo ?? $defaultShowcaseVideo) : null;
+    $showcaseFrames = [];
+    if ($heroBackground === 'showcase' && $customShowcaseVideo === null && is_file(public_path('images/gtr_360_frames/frame_00.webp'))) {
+        for ($i = 0; $i < 60; $i++) {
+            $showcaseFrames[] = \App\Support\Asset::url(sprintf('images/gtr_360_frames/frame_%02d.webp', $i));
+        }
+    }
+    $hasShowcase = $heroBackground === 'showcase' && ($customShowcaseVideo !== null || count($showcaseFrames) > 0);
+    $heroPhoto = $heroBanner ?? $featuredCar?->primaryImage?->url;
+    $heroTitleText = trim((string) ($dealer['hero']['title'] ?: 'Nissan pilihan, dari klasik sampai terbaru.'));
+    $lastSpacePos = mb_strrpos($heroTitleText, ' ');
+    $heroTitlePrefix = $lastSpacePos !== false ? mb_substr($heroTitleText, 0, $lastSpacePos + 1) : '';
+    $heroTitleAccent = $lastSpacePos !== false ? mb_substr($heroTitleText, $lastSpacePos + 1) : $heroTitleText;
 @endphp
 
 @section('content')
-    @php($heroPhoto = $heroBanner ?? $featuredCar?->primaryImage?->url)
     {{--
         Hero: judul nilai jual + 2 tombol, rata kiri di bagian bawah.
         Latar: gambar banner unggahan (semua layar), video (layar lebar), foto mobil unggulan (HP / tanpa video),
         atau gradien + garis livery.
     --}}
-    <section @class(['home-hero', 'hero-mode-showcase' => (bool) $showcaseVideo, 'has-showcase' => (bool) $showcaseVideo, 'has-video' => $heroVideos->isNotEmpty(), 'has-photo' => $heroPhoto, 'has-banner' => $heroBanner]) aria-labelledby="hero-title"
+    <section @class(['home-hero', 'hero-mode-showcase' => $hasShowcase, 'has-showcase' => $hasShowcase, 'has-video' => $heroVideos->isNotEmpty(), 'has-photo' => $heroPhoto, 'has-banner' => $heroBanner]) aria-labelledby="hero-title"
              @if ($heroPhoto) style="--hero-photo: url('{{ $heroPhoto }}')" @endif>
         @if ($heroVideos->isNotEmpty())
             {{-- Dekoratif: diputar app.js hanya di layar lebar & tanpa "reduce motion"; di HP tidak diunduh. --}}
@@ -47,25 +54,25 @@
         @endif
         <div class="container home-hero-inner">
             <div class="row align-items-end g-4 w-100 mx-0">
-                <div @class([$showcaseVideo ? 'col-lg-5' : 'col-lg-7', 'px-0'])>
+                <div @class([$hasShowcase ? 'col-lg-5' : 'col-lg-7', 'px-0'])>
                     <p class="hero-kicker">{{ $dealer['hero']['kicker'] ?: ($dealer['tagline'] ?: 'Nissan Heritage & Performance') }}</p>
-                    <h1 id="hero-title" class="hero-title">{{ $dealer['hero']['title'] }}</h1>
+                    <h1 id="hero-title" class="hero-title">{{ $heroTitlePrefix }}<span class="hero-title-accent">{{ $heroTitleAccent }}</span></h1>
                     @if (filled($dealer['hero']['lead']))
                         <p class="hero-lead">{{ $dealer['hero']['lead'] }}</p>
                     @endif
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('cars.index') }}" class="btn btn-accent btn-lg">
+                        <a href="{{ route('cars.index') }}" class="btn btn-accent btn-lg hero-btn-pill">
                             <i class="bi bi-car-front"></i>Lihat Mobil
                         </a>
                         @if ($creditUrl)
-                            <a href="{{ $creditUrl }}" class="btn btn-outline-light btn-lg">
+                            <a href="{{ $creditUrl }}" class="btn btn-outline-light btn-lg hero-btn-pill hero-btn-glass">
                                 <i class="bi bi-calculator"></i>Simulasi Kredit
                             </a>
                         @endif
                     </div>
                 </div>
 
-                @if ($featuredCar && $heroVideos->isEmpty() && ! $heroBanner && ! $showcaseVideo)
+                @if ($featuredCar && $heroVideos->isEmpty() && ! $heroBanner && ! $hasShowcase)
                     @php($featuredTitle = "{$featuredCar->brand->name} {$featuredCar->name} {$featuredCar->year}")
                     {{-- Hanya layar lebar: di HP foto mobil unggulan sudah menjadi latar hero. --}}
                     <div class="col-lg-5 d-none d-lg-block pe-0">
@@ -90,32 +97,149 @@
             </div>
         </div>
 
-        @if ($showcaseVideo)
-            {{-- Showcase 360 Full-Bleed: direct child dari section, absolute di desktop (z-index: 1), relative di HP --}}
-            <div class="hero-showcase-stage" aria-label="Nissan GT-R 360 Showcase">
-                <video class="hero-showcase-video" autoplay loop muted playsinline preload="auto" aria-hidden="true" tabindex="-1">
-                    <source src="{{ $showcaseVideo }}" type="video/mp4">
-                </video>
-                <div class="hero-showcase-fade" aria-hidden="true"></div>
-            </div>
+        @if ($hasShowcase)
+            @if ($customShowcaseVideo)
+                {{-- Showcase 360 Full-Bleed (Video Kustom): direct child dari section, absolute di desktop (z-index: 1), relative di HP --}}
+                <div class="hero-showcase-stage" aria-label="Nissan GT-R 360 Showcase">
+                    <video class="hero-showcase-video" autoplay loop muted playsinline preload="auto" aria-hidden="true" tabindex="-1">
+                        <source src="{{ $customShowcaseVideo }}" type="video/mp4">
+                    </video>
+                    <div class="hero-showcase-fade" aria-hidden="true"></div>
+                </div>
+            @else
+                {{-- Showcase 360 Interactive Drag-to-Spin (60 frame WebP) --}}
+                <div class="hero-showcase-stage is-interactive"
+                     data-showcase-360
+                     data-frames='@json($showcaseFrames)'
+                     aria-label="Nissan GT-R 360 Showcase Interaktif">
+                    <img src="{{ $showcaseFrames[0] }}"
+                         alt="Nissan GT-R 360 Showcase"
+                         class="hero-showcase-frame"
+                         draggable="false"
+                         decoding="async">
+                    <div class="hero-showcase-hint" aria-hidden="true">
+                        <i class="bi bi-arrow-left-right"></i>
+                        <span>Geser untuk putar 360°</span>
+                    </div>
+                    <div class="hero-showcase-fade" aria-hidden="true"></div>
+                </div>
+            @endif
         @endif
     </section>
 
+    {{-- 1. Strip 4 Highlight Metrik di Bawah Hero --}}
+    <section class="home-metrics-strip" aria-label="Keunggulan utama {{ $dealer['name'] }}">
+        <div class="container">
+            <div class="row g-0 home-metrics-grid">
+                <div class="col-6 col-lg-3">
+                    <div class="home-metric-item">
+                        <span class="home-metric-icon" aria-hidden="true"><i class="bi bi-car-front"></i></span>
+                        <div>
+                            <span class="home-metric-value">{{ $activeCarCount }} Unit</span>
+                            <span class="home-metric-label">Koleksi Mobil Pilihan</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="home-metric-item">
+                        <span class="home-metric-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                        <div>
+                            <span class="home-metric-value">100% Genuine</span>
+                            <span class="home-metric-label">Suku Cadang Resmi &amp; Garansi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="home-metric-item">
+                        <span class="home-metric-icon" aria-hidden="true"><i class="bi bi-wrench-adjustable"></i></span>
+                        <div>
+                            <span class="home-metric-value">Same-Day</span>
+                            <span class="home-metric-label">Servis &amp; SPK 80mm</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="home-metric-item">
+                        <span class="home-metric-icon" aria-hidden="true"><i class="bi bi-calculator"></i></span>
+                        <div>
+                            <span class="home-metric-value">DP 20%-90%</span>
+                            <span class="home-metric-label">Simulasi Kredit Transparan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. Koleksi Mobil Bergaya "Choose Your Beast" --}}
     @if ($latestCars->isEmpty())
         <section class="container py-5" aria-label="Mobil">
             <x-empty-state icon="bi-car-front" title="Belum ada mobil" message="Mobil akan tampil di sini setelah ditambahkan oleh dealer." />
         </section>
     @else
-        <section class="container home-section" aria-labelledby="latest-title">
-            <div class="home-section-head">
-                <h2 id="latest-title" class="h4 mb-0">Mobil Terbaru</h2>
-                <a href="{{ route('cars.index') }}" class="home-section-link">Lihat semua <i class="bi bi-arrow-right"></i></a>
+        <section class="container home-section home-beast-section" aria-labelledby="latest-title">
+            <div class="home-beast-header">
+                <div class="home-beast-heading">
+                    <p class="home-kicker mb-1">Koleksi Pilihan</p>
+                    <h2 id="latest-title" class="home-section-display mb-0">Mobil Terbaru</h2>
+                </div>
+                <div class="home-beast-controls">
+                    <a href="{{ route('cars.index') }}" class="home-section-link me-2">Lihat semua <i class="bi bi-arrow-right"></i></a>
+                    <button type="button" class="home-circle-btn" data-beast-prev aria-label="Geser koleksi ke kiri">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="home-circle-btn" data-beast-next aria-label="Geser koleksi ke kanan">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
-            {{-- HP (<576px): satu baris yang bisa digeser; layar lebih besar: grid seperti biasa. --}}
-            <div class="row g-4 car-scroller" tabindex="0" role="region" aria-label="Daftar mobil terbaru, geser untuk melihat lainnya">
+            {{-- HP (<576px): satu baris yang bisa digeser; desktop: kartu motorsport 3 kolom dengan navigasi < >. --}}
+            <div class="row g-4 car-scroller" data-beast-track tabindex="0" role="region" aria-label="Daftar mobil terbaru, geser untuk melihat lainnya">
                 @foreach ($latestCars as $car)
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <x-car-card :car="$car" />
+                    @php($primaryColor = $car->primaryImage?->color_name)
+                    @php($finalPrice = $car->finalPriceForColor($primaryColor))
+                    @php($carTitle = "{$car->brand->name} {$car->name} {$car->year}")
+                    <div class="col-12 col-sm-6 col-lg-4 home-beast-col">
+                        <article class="home-beast-card h-100">
+                            <div class="home-beast-card-top">
+                                <span @class(['home-beast-badge', 'is-accent' => $car->hasPromoPrice()])>
+                                    {{ $car->hasPromoPrice() ? 'Promo' : $car->condition_label }}
+                                </span>
+                                <h3 class="home-beast-title">
+                                    <a href="{{ route('cars.show', $car) }}" class="stretched-link text-reset text-decoration-none">
+                                        {{ $car->name }} {{ $car->year }}
+                                    </a>
+                                </h3>
+                                <p class="home-beast-sub mb-0">{{ $car->brand->name }} · {{ $car->category->name }}</p>
+                            </div>
+                            <div class="home-beast-media">
+                                @if ($car->primaryImage)
+                                    <img src="{{ $car->primaryImage->thumb_url }}" alt="{{ $carTitle }}" class="home-beast-img" loading="lazy">
+                                @else
+                                    <div class="home-beast-img home-beast-img-empty" role="img" aria-label="Belum ada foto {{ $carTitle }}">
+                                        <i class="bi bi-car-front"></i>
+                                    </div>
+                                @endif
+                            </div>
+                            <ul class="home-beast-specs list-unstyled mb-0">
+                                <li><i class="bi bi-gear" aria-hidden="true"></i><span>{{ $car->transmission_label }}</span></li>
+                                <li><i class="bi bi-fuel-pump" aria-hidden="true"></i><span>{{ $car->fuel_type_label }}</span></li>
+                                @if (! $car->isNew())
+                                    <li><i class="bi bi-speedometer2" aria-hidden="true"></i><span>{{ number_format($car->mileage, 0, ',', '.') }} km</span></li>
+                                @else
+                                    <li><i class="bi bi-calendar3" aria-hidden="true"></i><span>{{ $car->year }}</span></li>
+                                @endif
+                            </ul>
+                            <div class="home-beast-footer">
+                                <div class="home-beast-price">
+                                    @if ($car->hasPromoPrice())
+                                        <del class="price-old small d-block"><x-price :amount="$car->price" /></del>
+                                    @endif
+                                    <x-price :amount="$finalPrice" class="fw-bold" />
+                                </div>
+                                <span class="home-beast-link">Lihat Detail <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                            </div>
+                        </article>
                     </div>
                 @endforeach
             </div>
@@ -126,70 +250,105 @@
     @endif
 
     {{-- Mobil unggulan saat hero memakai video/showcase (tanpa video/showcase, mobil unggulan sudah tampil di hero). --}}
-    @if ($featuredCars->isNotEmpty() && ($heroVideos->isNotEmpty() || $showcaseVideo))
-        @php($isSlider = $featuredCars->count() > 1)
-        <section class="container home-section scroll-showcase" aria-labelledby="showcase-title">
-            <div class="scroll-showcase-head text-center mx-auto">
-                <h2 id="showcase-title" class="h4 mb-1">Mobil Unggulan</h2>
-                <p class="text-muted mb-0">
-                    @if ($isSlider)
-                        {{ $featuredCars->count() }} mobil pilihan {{ $dealer['name'] }}.
-                    @else
-                        {{ $featuredCar->brand->name }} {{ $featuredCar->name }} {{ $featuredCar->year }}, {{ strtolower($featuredCar->condition_label) }}.
-                    @endif
-                </p>
-            </div>
-
-            {{--
-                Bingkai miring 3D lalu tegak saat digulir (CSS murni, app.css). Beberapa mobil: Carousel Bootstrap
-                tanpa autoplay; pindah lewat tombol, titik, geser (HP), atau panah keyboard.
-            --}}
-            <div class="scroll-showcase-stage">
-                <div class="scroll-showcase-card">
-                    <div @if ($isSlider) id="featuredCarousel" class="carousel slide" data-bs-interval="false"
-                         aria-roledescription="carousel" aria-label="Mobil unggulan" @endif>
-                        <div @class(['carousel-inner' => $isSlider])>
-                            @foreach ($featuredCars as $car)
-                                @php($showcaseTitle = "{$car->brand->name} {$car->name} {$car->year}")
-                                <div @class(['carousel-item' => $isSlider, 'active' => $isSlider && $loop->first])
-                                     @if ($isSlider) aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}" @endif>
-                                    <a href="{{ route('cars.show', $car) }}" class="d-block text-decoration-none"
-                                       aria-label="Lihat detail {{ $showcaseTitle }}">
-                                        <img src="{{ $car->primaryImage->url }}" alt="{{ $showcaseTitle }}"
-                                             width="1600" height="900" loading="lazy" class="scroll-showcase-img">
-                                        <span class="scroll-showcase-body d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                            <span class="min-w-0">
-                                                <span class="d-block fw-semibold font-heading text-white text-truncate">{{ $showcaseTitle }}</span>
-                                                @if ($car->hasPromoPrice())
-                                                    <del class="small d-block scroll-showcase-old"><x-price :amount="$car->price" /></del>
-                                                @endif
-                                                <x-price :amount="$car->finalPrice()" class="fs-5 fw-bold text-white" />
-                                            </span>
-                                            <span class="btn btn-accent">Lihat Detail<i class="bi bi-arrow-right ms-1 me-0"></i></span>
-                                        </span>
-                                    </a>
-                                </div>
-                            @endforeach
-                        </div>
-
+    @if ($featuredCars->isNotEmpty() && ($heroVideos->isNotEmpty() || $hasShowcase))
+        @php($showcaseCars = $featuredCars->take(3))
+        @php($isSlider = $showcaseCars->count() > 1)
+        <section class="home-section scroll-showcase" aria-labelledby="showcase-title">
+            <div class="scroll-showcase-bg" aria-hidden="true"></div>
+            <div class="container position-relative">
+                <div class="scroll-showcase-head text-center mx-auto mb-4">
+                    <p class="home-kicker scroll-showcase-kicker justify-content-center mb-1">
+                        <span class="scroll-showcase-kicker-line" aria-hidden="true"></span>
+                        <span>Sorotan Utama</span>
+                        <span class="scroll-showcase-kicker-line" aria-hidden="true"></span>
+                    </p>
+                    <h2 id="showcase-title" class="home-section-display mb-1">Mobil Unggulan</h2>
+                    <p class="text-muted mb-0">
                         @if ($isSlider)
-                            {{-- Tombol di bawah slide (bukan di atas foto) agar tidak menutupi tombol Lihat Detail. --}}
-                            <div class="scroll-showcase-nav">
-                                <button type="button" class="scroll-showcase-arrow" data-bs-target="#featuredCarousel" data-bs-slide="prev">
-                                    <i class="bi bi-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Mobil sebelumnya</span>
-                                </button>
-                                <div class="carousel-indicators scroll-showcase-dots">
-                                    @foreach ($featuredCars as $car)
-                                        <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="{{ $loop->index }}"
-                                                @class(['active' => $loop->first]) @if ($loop->first) aria-current="true" @endif
-                                                aria-label="Mobil {{ $loop->iteration }}: {{ $car->brand->name }} {{ $car->name }}"></button>
-                                    @endforeach
-                                </div>
-                                <button type="button" class="scroll-showcase-arrow" data-bs-target="#featuredCarousel" data-bs-slide="next">
-                                    <i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Mobil berikutnya</span>
-                                </button>
-                            </div>
+                            {{ $showcaseCars->count() }} mobil pilihan {{ $dealer['name'] }}.
+                        @else
+                            {{ $featuredCar->brand->name }} {{ $featuredCar->name }} {{ $featuredCar->year }}, {{ strtolower($featuredCar->condition_label) }}.
                         @endif
+                    </p>
+                </div>
+
+                <div class="scroll-showcase-stage" data-showcase-stage>
+                    <div @class(['scroll-showcase-track', 'is-pair' => $showcaseCars->count() === 2, 'is-single' => $showcaseCars->count() === 1]) data-showcase-coverflow>
+                        @foreach ($showcaseCars as $car)
+                            @php($showcaseTitle = "{$car->brand->name} {$car->name} {$car->year}")
+                            @php($itemClass = $loop->first ? 'is-active' : ($isSlider && $loop->index === 1 ? 'is-next' : ($isSlider && $loop->last && $showcaseCars->count() > 2 ? 'is-prev' : 'is-hidden')))
+                            <div @class(['scroll-showcase-item', $itemClass])
+                                 @if ($isSlider) aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}" @endif
+                                 data-showcase-item="{{ $loop->index }}">
+                                <article class="scroll-showcase-card">
+                                    {{-- Bagian Atas: Foto dominan full-bleed + badge kategori + gradasi bawah --}}
+                                    <div class="scroll-showcase-media">
+                                        <span class="scroll-showcase-pill-badge">
+                                            <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                            <span>{{ $car->category->name ?: 'Pilihan JAF' }}</span>
+                                        </span>
+                                        @unless ($car->inStock())
+                                            <span class="badge rounded-pill badge-status-red text-uppercase scroll-showcase-sold-badge">TERJUAL</span>
+                                        @endunless
+                                        <img src="{{ $car->primaryImage->url }}" alt="{{ $showcaseTitle }}"
+                                             width="1600" height="900" loading="eager" class="scroll-showcase-img">
+                                    </div>
+
+                                    {{-- Bagian Bawah: Info ringkas & padat --}}
+                                    <div class="scroll-showcase-body">
+                                        <h3 class="scroll-showcase-title mb-2">{{ $showcaseTitle }}</h3>
+
+                                        <ul class="scroll-showcase-specs list-unstyled mb-0">
+                                            <li>
+                                                <i class="bi bi-people" aria-hidden="true"></i>
+                                                <span>{{ $car->seats ? $car->seats.' Kursi' : $car->year }}</span>
+                                            </li>
+                                            <li>
+                                                <i class="bi bi-gear" aria-hidden="true"></i>
+                                                <span>{{ $car->transmission_label }}</span>
+                                            </li>
+                                            <li>
+                                                <i class="bi bi-fuel-pump" aria-hidden="true"></i>
+                                                <span>{{ $car->fuel_type_label }}</span>
+                                            </li>
+                                        </ul>
+
+                                        <div class="scroll-showcase-meta">
+                                            <span class="scroll-showcase-price"><x-price :amount="$car->finalPrice()" /></span>
+                                            <span class="scroll-showcase-sep" aria-hidden="true">|</span>
+                                            <span class="scroll-showcase-mileage">
+                                                @if (! $car->isNew())
+                                                    {{ number_format($car->mileage, 0, ',', '.') }} km
+                                                @else
+                                                    {{ $car->condition_label }}
+                                                @endif
+                                            </span>
+                                        </div>
+
+                                        <div class="scroll-showcase-actions">
+                                            @if ($car->inStock())
+                                                <a href="{{ Route::has('test-drives.create') ? route('test-drives.create', ['mobil' => $car->slug]) : route('cars.show', $car) }}"
+                                                   class="btn btn-accent btn-sm rounded-pill px-3 scroll-showcase-btn-testdrive">
+                                                    <i class="bi bi-car-front-fill me-1" aria-hidden="true"></i>Jadwalkan Test Drive
+                                                </a>
+                                            @else
+                                                <button type="button"
+                                                        class="btn btn-accent btn-sm rounded-pill px-3 scroll-showcase-btn-testdrive"
+                                                        disabled
+                                                        aria-disabled="true">
+                                                    <i class="bi bi-car-front-fill me-1" aria-hidden="true"></i>Jadwalkan Test Drive
+                                                </button>
+                                            @endif
+                                            <a href="{{ route('cars.show', $car) }}"
+                                               class="btn scroll-showcase-btn-outline btn-sm rounded-pill px-3"
+                                               aria-label="Lihat detail {{ $showcaseTitle }}">
+                                                Lihat Detail <i class="bi bi-arrow-right ms-1 me-0" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -200,7 +359,10 @@
         <section class="bg-section home-section" aria-labelledby="promo-title">
             <div class="container">
                 <div class="home-section-head">
-                    <h2 id="promo-title" class="h4 mb-0">Promo Berjalan</h2>
+                    <div>
+                        <p class="home-kicker mb-1">Penawaran Terbatas</p>
+                        <h2 id="promo-title" class="home-section-display mb-0">Promo Berjalan</h2>
+                    </div>
                     @if (Route::has('promos.index'))
                         <a href="{{ route('promos.index') }}" class="home-section-link">Semua promo <i class="bi bi-arrow-right"></i></a>
                     @endif
@@ -221,7 +383,10 @@
     @if ($showBrands || $categories->isNotEmpty())
         <section class="container home-section" aria-labelledby="shortcut-title">
             <div class="home-section-head">
-                <h2 id="shortcut-title" class="h4 mb-0">Jelajahi Mobil</h2>
+                <div>
+                    <p class="home-kicker mb-1">Kategori &amp; Merek</p>
+                    <h2 id="shortcut-title" class="home-section-display mb-0">Jelajahi Mobil</h2>
+                </div>
             </div>
             <div class="row g-4">
                 @if ($showBrands)
@@ -260,64 +425,95 @@
         </section>
     @endif
 
-    {{-- 2. Layanan Bengkel Resmi (JAF Service) & Suku Cadang --}}
-    @if ($services->isNotEmpty())
-        <section class="bg-section home-section" aria-labelledby="home-service-title">
-            <div class="container">
-                <div class="home-section-head">
-                    <div>
-                        <h2 id="home-service-title" class="h4 mb-1">Layanan Bengkel Resmi (JAF Service) &amp; Suku Cadang</h2>
-                        <p class="text-muted small mb-0">Perawatan berkala, inspeksi, dan suku cadang resmi oleh mekanik berpengalaman.</p>
-                    </div>
+    {{-- 3. Seksi Split "Keunggulan & Layanan JAF Service" (gaya Performance That Thrills) --}}
+    <section class="bg-section home-section home-split-service" aria-labelledby="home-service-title">
+        <div class="container">
+            <div class="row g-4 g-lg-5 align-items-center">
+                <div class="col-lg-4">
+                    <p class="home-kicker mb-2">JAF Service &amp; Bengkel Resmi</p>
+                    <h2 id="home-service-title" class="home-section-display mb-3">Layanan Bengkel Resmi (JAF Service)</h2>
+                    <p class="text-muted mb-4">Perawatan berkala, inspeksi menyeluruh, dan suku cadang resmi oleh mekanik bersertifikat untuk menjaga performa kendaraan Anda.</p>
                     <div class="d-flex flex-wrap align-items-center gap-3">
-                        <a href="{{ route('spare-parts.index') }}" class="home-section-link">Lihat Spare Part <i class="bi bi-arrow-right"></i></a>
-                        <a href="{{ route('service-bookings.create') }}" class="btn btn-accent btn-sm">
+                        <a href="{{ route('service-bookings.create') }}" class="btn btn-accent">
                             <i class="bi bi-wrench-adjustable me-1" aria-hidden="true"></i>Booking Servis
+                        </a>
+                        <a href="{{ route('spare-parts.index') }}" class="home-section-link">
+                            Lihat Spare Part <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
-                <div class="row g-4">
-                    @foreach ($services as $service)
-                        <div class="col-12 col-sm-6 col-lg-3">
-                            <div class="card h-100 home-service-card">
-                                <div class="card-body p-3 p-lg-4 d-flex flex-column">
-                                    <h3 class="h6 fw-semibold mb-2">{{ $service->name }}</h3>
-                                    @if ($service->description)
-                                        <p class="small text-muted mb-3">{{ \Illuminate\Support\Str::limit($service->description, 90) }}</p>
-                                    @endif
-                                    <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between gap-2 small">
-                                        <div>
+                <div class="col-lg-8">
+                    @php($serviceIcons = ['bi-wrench-adjustable', 'bi-speedometer2', 'bi-shield-check', 'bi-tools'])
+                    @if ($services->isNotEmpty())
+                        <div class="row g-4">
+                            @foreach ($services as $service)
+                                <div class="col-6 col-md-3">
+                                    <div class="home-pillar-item h-100">
+                                        <span class="home-pillar-icon" aria-hidden="true">
+                                            <i class="bi {{ $serviceIcons[$loop->index % count($serviceIcons)] }}"></i>
+                                        </span>
+                                        <h3 class="home-pillar-title">{{ $service->name }}</h3>
+                                        @if ($service->description)
+                                            <p class="home-pillar-desc">{{ \Illuminate\Support\Str::limit(\Illuminate\Support\Str::before($service->description, "\n"), 75) }}</p>
+                                        @endif
+                                        <div class="home-pillar-meta mt-auto">
                                             @if ($service->price_from !== null)
-                                                <span class="d-block text-muted">Mulai dari</span>
-                                                <x-price :amount="$service->price_from" class="fw-bold text-accent" />
-                                            @else
-                                                <span class="text-muted">Hubungi dealer</span>
+                                                <x-price :amount="$service->price_from" class="fw-semibold text-accent d-block" />
+                                            @endif
+                                            @if ($service->duration_minutes)
+                                                <span class="small text-muted">&plusmn;{{ $service->duration_minutes }} mnt</span>
                                             @endif
                                         </div>
-                                        @if ($service->duration_minutes)
-                                            <span class="badge bg-secondary-subtle text-secondary-emphasis border">
-                                                <i class="bi bi-clock me-1" aria-hidden="true"></i>&plusmn;{{ $service->duration_minutes }} mnt
-                                            </span>
-                                        @endif
+                                        <a href="{{ route('service-bookings.create', ['layanan' => $service->slug]) }}" class="home-pillar-link">
+                                            Booking <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                        </a>
                                     </div>
-                                    <a href="{{ route('service-bookings.create', ['layanan' => $service->slug]) }}"
-                                       class="btn btn-outline-secondary btn-sm w-100 mt-3">
-                                        Booking Layanan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="row g-4">
+                            <div class="col-6 col-md-3">
+                                <div class="home-pillar-item h-100">
+                                    <span class="home-pillar-icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+                                    <h3 class="home-pillar-title">Katalog &amp; Warna</h3>
+                                    <p class="home-pillar-desc mb-0">Pilihan unit terkurasi dengan stok warna dan harga real-time.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="home-pillar-item h-100">
+                                    <span class="home-pillar-icon" aria-hidden="true"><i class="bi bi-calculator"></i></span>
+                                    <h3 class="home-pillar-title">Kredit Transparan</h3>
+                                    <p class="home-pillar-desc mb-0">Simulasi DP 20%-90% dan tenor fleksibel tanpa biaya tersembunyi.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="home-pillar-item h-100">
+                                    <span class="home-pillar-icon" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
+                                    <h3 class="home-pillar-title">Bengkel Anti-Bentrok</h3>
+                                    <p class="home-pillar-desc mb-0">Jadwal servis terstruktur dengan mekanik pilihan Anda.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="home-pillar-item h-100">
+                                    <span class="home-pillar-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
+                                    <h3 class="home-pillar-title">Suku Cadang Asli</h3>
+                                    <p class="home-pillar-desc mb-0">Ketersediaan spare part resmi untuk performa dan keamanan optimal.</p>
                                 </div>
                             </div>
                         </div>
-                    @endforeach
+                    @endif
                 </div>
             </div>
-        </section>
-    @endif
+        </div>
+    </section>
 
     {{-- 3. Cara Beli & Rawat di JAF Dealer (4 Langkah Ringkas) --}}
     <section class="container home-section" aria-labelledby="home-steps-title">
         <div class="home-section-head">
             <div>
-                <h2 id="home-steps-title" class="h4 mb-1">Cara Beli &amp; Rawat di {{ $dealer['name'] }}</h2>
+                <p class="home-kicker mb-1">Proses Mudah</p>
+                <h2 id="home-steps-title" class="home-section-display mb-1">Cara Beli &amp; Rawat di {{ $dealer['name'] }}</h2>
                 <p class="text-muted small mb-0">Alur praktis dari memilih unit hingga perawatan berkala di bengkel resmi.</p>
             </div>
         </div>
@@ -367,7 +563,8 @@
             <div class="container">
                 <div class="row g-4 g-lg-5">
                     <div class="col-lg-4">
-                        <h2 id="testimonial-title" class="h4 mb-3">Kata Pelanggan</h2>
+                        <p class="home-kicker mb-1">Ulasan Terverifikasi</p>
+                        <h2 id="testimonial-title" class="home-section-display mb-3">Kata Pelanggan</h2>
                         <p class="testimonial-score mb-1">
                             {{ number_format((float) $ratingSummary->average, 1, ',', '.') }}<span class="testimonial-score-max">/5</span>
                         </p>
@@ -397,6 +594,66 @@
             </div>
         </section>
     @endif
+
+    {{-- FAQ (Pertanyaan Umum) --}}
+    @php($faqItems = [
+        [
+            'question' => 'Bagaimana cara menjadwalkan test drive di JAF Dealer?',
+            'answer' => 'Pilih unit yang Anda minati di katalog Mobil atau klik menu Test Drive, lalu tentukan tanggal dan jam kunjungan. Tim sales kami akan mengonfirmasi jadwal dan menyiapkan unit sebelum Anda tiba di showroom.',
+        ],
+        [
+            'question' => 'Apakah saya bisa menghitung cicilan dan mengajukan pembelian kredit langsung dari website?',
+            'answer' => 'Bisa. Anda dapat menggunakan menu Simulasi Kredit untuk mengatur DP 20%-90% dan tenor 12-60 bulan secara transparan, lalu langsung mengajukan pembelian Cash atau Kredit dari halaman detail mobil.',
+        ],
+        [
+            'question' => 'Apakah unit mobil bekas Nissan sudah melalui inspeksi dan bergaransi?',
+            'answer' => 'Setiap unit bekas pilihan di JAF Dealer telah melewati inspeksi menyeluruh meliputi mesin, transmisi, kaki-kaki, kelistrikan, dan keabsahan dokumen agar siap pakai tanpa rasa khawatir.',
+        ],
+        [
+            'question' => 'Bagaimana cara booking servis bengkel JAF Service dan mengecek ketersediaan spare part?',
+            'answer' => 'Buka halaman Servis untuk memilih jenis layanan, tanggal, jam, serta mekanik resmi tanpa bentrok jadwal. Untuk mengecek stok dan harga suku cadang asli, Anda dapat membuka menu Spare Part.',
+        ],
+        [
+            'question' => 'Apakah harga yang tampil di katalog sudah termasuk pilihan warna dan promo aktif?',
+            'answer' => 'Di halaman detail mobil, harga otomatis menyesuaikan pilihan warna yang Anda klik beserta potongan promo aktif apabila unit tersebut sedang mengikuti program promo.',
+        ],
+    ])
+    <section class="container home-section" aria-labelledby="home-faq-title">
+        <div class="home-faq-wrap">
+            <div class="home-section-head justify-content-center text-center">
+                <div>
+                    <p class="home-kicker mb-1">Pertanyaan Umum</p>
+                    <h2 id="home-faq-title" class="home-section-display mb-0">Sering Ditanyakan</h2>
+                </div>
+            </div>
+            <div class="accordion home-faq-accordion" id="homeFaqAccordion">
+            @foreach ($faqItems as $item)
+                @php($headingId = 'homeFaqHeading'.$loop->iteration)
+                @php($collapseId = 'homeFaqCollapse'.$loop->iteration)
+                <div class="accordion-item home-faq-item">
+                    <h3 class="accordion-header" id="{{ $headingId }}">
+                        <button class="accordion-button home-faq-btn collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#{{ $collapseId }}"
+                                aria-expanded="false"
+                                aria-controls="{{ $collapseId }}">
+                            {{ $item['question'] }}
+                        </button>
+                    </h3>
+                    <div id="{{ $collapseId }}"
+                         class="accordion-collapse collapse"
+                         aria-labelledby="{{ $headingId }}"
+                         data-bs-parent="#homeFaqAccordion">
+                        <div class="accordion-body home-faq-body">
+                            {{ $item['answer'] }}
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+            </div>
+        </div>
+    </section>
 
     @include('partials.help-band')
 @endsection

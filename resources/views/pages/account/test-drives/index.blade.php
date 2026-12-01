@@ -22,12 +22,12 @@
                 @if ($statusGroup)
                     <x-empty-state icon="bi-funnel" title="Tidak ada test drive dengan status ini"
                                    message="Pilih status lain atau tampilkan semua test drive.">
-                        <a href="{{ route('account.test-drives.index') }}" class="btn btn-primary btn-sm">Tampilkan Semua</a>
+                        <a href="{{ route('account.test-drives.index') }}" class="btn btn-accent btn-sm">Tampilkan Semua</a>
                     </x-empty-state>
                 @else
                     <x-empty-state icon="bi-calendar-check" title="Belum ada test drive"
                                    message="Booking test drive untuk mencoba mobil yang Anda minati.">
-                        <a href="{{ route('test-drives.create') }}" class="btn btn-primary btn-sm">Booking Test Drive</a>
+                        <a href="{{ route('test-drives.create') }}" class="btn btn-accent btn-sm">Booking Test Drive</a>
                     </x-empty-state>
                 @endif
             </div>

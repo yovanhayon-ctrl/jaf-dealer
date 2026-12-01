@@ -20,6 +20,26 @@ class MechanicJobAssigned extends Notification
     }
 
     /**
+     * Kirim notifikasi hanya bila booking memiliki mekanik aktif yang ditugaskan.
+     */
+    public static function sendToAssignedMechanic(ServiceBooking $booking, string $title = 'Pekerjaan Servis Baru'): bool
+    {
+        if ($booking->mechanic_id === null) {
+            return false;
+        }
+
+        $mechanic = $booking->loadMissing('mechanic')->mechanic;
+
+        if (! $mechanic || ! $mechanic->isActive()) {
+            return false;
+        }
+
+        Notifier::send($mechanic, new self($booking, $title));
+
+        return true;
+    }
+
+    /**
      * @return list<string>
      */
     public function via(object $notifiable): array

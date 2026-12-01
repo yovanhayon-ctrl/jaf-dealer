@@ -21,7 +21,7 @@
         <p class="text-muted fw-semibold mt-3 mb-1">Error @yield('code')</p>
         <h1 class="h2">@yield('heading')</h1>
         <p class="text-muted mb-4">@yield('message')</p>
-        <a href="{{ url('/') }}" class="btn btn-primary"><i class="bi bi-house"></i>Kembali ke Beranda</a>
+        <a href="{{ url('/') }}" class="btn btn-accent"><i class="bi bi-house"></i>Kembali ke Beranda</a>
     </main>
 </body>
 </html>

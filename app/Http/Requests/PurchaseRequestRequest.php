@@ -66,7 +66,17 @@ class PurchaseRequestRequest extends FormRequest
             'down_payment' => ['nullable', 'required_if:payment_method,'.PurchaseRequest::PAYMENT_CREDIT, 'integer', 'min:1', 'max:999999999999'],
             'tenor_months' => ['nullable', 'required_if:payment_method,'.PurchaseRequest::PAYMENT_CREDIT, 'integer', Rule::in(app(CreditCalculator::class)->tenors())],
             'phone' => ['required', 'regex:'.self::PHONE_REGEX],
-            'address' => ['required', 'string', 'min:10', 'max:'.self::MAX_ADDRESS_LENGTH],
+            'address' => [
+                'required',
+                'string',
+                'min:10',
+                'max:'.self::MAX_ADDRESS_LENGTH,
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_string($value) && ! self::isValidDetailedAddress($value)) {
+                        $fail('Alamat lengkap tidak valid. Cantumkan nama jalan/komplek dan kota dengan benar, bukan hanya angka atau huruf acak.');
+                    }
+                },
+            ],
             'notes' => ['nullable', 'string', 'max:'.self::MAX_NOTES_LENGTH],
             'color' => ['nullable', 'string', 'max:100'],
         ];
@@ -119,6 +129,31 @@ class PurchaseRequestRequest extends FormRequest
     public function car(): Car
     {
         return $this->route('car');
+    }
+
+    /**
+     * Pastikan alamat bukan angka/simbol acak atau huruf berulang sembarangan.
+     */
+    public static function isValidDetailedAddress(string $address): bool
+    {
+        if (! preg_match('/^[\p{L}\p{N}\s.,\-\/()#\'\x{2019}]+$/u', $address)) {
+            return false;
+        }
+
+        if (preg_match('/([^\s])\1{4,}/u', $address) || preg_match('/\d{6,}/', $address)) {
+            return false;
+        }
+
+        $lettersCount = preg_match_all('/\p{L}/u', $address, $letterMatches);
+        $wordCount = preg_match_all('/\p{L}{2,}/u', $address);
+
+        if ($lettersCount < 6 || $wordCount < 2) {
+            return false;
+        }
+
+        $uniqueLetters = count(array_unique(array_map('mb_strtolower', $letterMatches[0])));
+
+        return $uniqueLetters >= 4;
     }
 
     /**

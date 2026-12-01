@@ -274,11 +274,11 @@ class ServiceBooking extends Model
     }
 
     /**
-     * Mekanik boleh mulai pada tanggal jadwal (sama dengan aturan admin).
+     * Mekanik boleh mulai mendekati jam jadwal pada tanggal jadwal (sama dengan aturan admin).
      */
     public function canBeStarted(): bool
     {
-        return $this->status === self::STATUS_CONFIRMED && ! $this->preferred_date->isAfter(today());
+        return $this->status === self::STATUS_CONFIRMED && $this->hasReachedStartWindow();
     }
 
     /**

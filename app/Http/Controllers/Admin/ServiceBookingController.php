@@ -15,12 +15,13 @@ use App\Models\ServiceBookingTask;
 use App\Models\SparePart;
 use App\Models\User;
 use App\Notifications\MechanicJobAssigned;
-use App\Notifications\Notifier;
+use App\Support\StaffNotificationScope;
 use DateTime;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -86,7 +87,7 @@ class ServiceBookingController extends Controller
         $mechanics = User::activeMechanics()
             ->get(['id', 'name'])
             ->mapWithKeys(function ($m) use ($activeByMechanic, $targetDateStr, $targetTimeStr) {
-                /** @var \Illuminate\Support\Collection<int, ServiceBooking> $mBookings */
+                /** @var Collection<int, ServiceBooking> $mBookings */
                 $mBookings = $activeByMechanic->get($m->id, collect());
 
                 // 1. Cek bentrok jadwal pada tanggal & jam yang sama persis
@@ -193,17 +194,23 @@ class ServiceBookingController extends Controller
             ], 'mechanic');
         }
 
-        $reassigned = $serviceBooking->mechanic_id !== $mechanic->id;
+        $previousMechanicId = $serviceBooking->mechanic_id !== null ? (int) $serviceBooking->mechanic_id : null;
+        $reassigned = $previousMechanicId !== $mechanic->id;
         $serviceBooking->update([
             'mechanic_id' => $mechanic->id,
             // Diganti admin: bukan lagi pilihan customer.
-            'mechanic_chosen_by_customer' => $serviceBooking->mechanic_chosen_by_customer && $serviceBooking->mechanic_id === $mechanic->id,
+            'mechanic_chosen_by_customer' => $serviceBooking->mechanic_chosen_by_customer && $previousMechanicId === $mechanic->id,
         ]);
         $serviceBooking->copyChecklistFromService();
 
+        if ($reassigned) {
+            StaffNotificationScope::revokeForPreviousAssignee($previousMechanicId, $serviceBooking);
+        }
+
         // Booking yang sudah dikonfirmasi langsung muncul di Pekerjaan Saya; yang masih menunggu dikabarkan saat dikonfirmasi.
         if ($reassigned && in_array($serviceBooking->status, [ServiceBooking::STATUS_CONFIRMED, ServiceBooking::STATUS_IN_PROGRESS], true)) {
-            Notifier::send($mechanic, new MechanicJobAssigned($serviceBooking));
+            $serviceBooking->setRelation('mechanic', $mechanic);
+            MechanicJobAssigned::sendToAssignedMechanic($serviceBooking);
         }
 
         return $redirect->with('success', "Booking ditugaskan ke {$mechanic->name}. Checklist pekerjaan siap dikerjakan.");

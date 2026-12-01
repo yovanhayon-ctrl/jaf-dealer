@@ -14,7 +14,9 @@ class CarLegalAndWarrantyTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private Brand $brand;
+
     private Category $category;
 
     protected function setUp(): void

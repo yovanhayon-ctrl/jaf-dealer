@@ -63,8 +63,7 @@ class SendScheduleReminders
 
             $sent['service_bookings']++;
 
-            if ($booking->mechanic) {
-                Notifier::send($booking->mechanic, new MechanicJobAssigned($booking, 'Pekerjaan Servis Besok'));
+            if (MechanicJobAssigned::sendToAssignedMechanic($booking, 'Pekerjaan Servis Besok')) {
                 $sent['mechanics']++;
             }
         }

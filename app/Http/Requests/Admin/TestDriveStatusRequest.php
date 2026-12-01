@@ -85,8 +85,12 @@ class TestDriveStatusRequest extends FormRequest
                     $validator->errors()->add('status', 'Unit mobil bekas ini sudah terjual (stok 0), test drive tidak bisa dikonfirmasi. Batalkan dengan catatan untuk customer.');
                 }
 
-                if ($status === TestDrive::STATUS_COMPLETED && $testDrive->preferred_date->isAfter(today())) {
-                    $validator->errors()->add('status', 'Test drive belum bisa ditandai selesai sebelum tanggal jadwalnya ('.$testDrive->preferred_date->translatedFormat('d M Y').').');
+                if ($status === TestDrive::STATUS_COMPLETED) {
+                    if ($testDrive->preferred_date->isAfter(today())) {
+                        $validator->errors()->add('status', 'Test drive belum bisa ditandai selesai sebelum tanggal jadwalnya ('.$testDrive->preferred_date->translatedFormat('d M Y').').');
+                    } elseif (($earliest = $testDrive->earliestStartAt()) !== null && now()->lt($earliest)) {
+                        $validator->errors()->add('status', 'Test drive baru bisa ditandai selesai mendekati jadwal, paling cepat pukul '.$earliest->format('H:i').' WIB (1 jam sebelum jadwal '.$testDrive->timeLabel().' WIB).');
+                    }
                 }
             },
         ];

@@ -12,6 +12,7 @@ use App\Models\TestDrive;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Reports\DashboardTrend;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -217,9 +218,9 @@ class DashboardController extends Controller
     /**
      * Top 3 Sales berdasarkan unit terjual, omset penjualan, dan test drive selesai.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, User>
+     * @return Collection<int, User>
      */
-    private function topSales(int $limit = 3): \Illuminate\Database\Eloquent\Collection
+    private function topSales(int $limit = 3): Collection
     {
         return User::query()
             ->where('role', User::ROLE_SALES)
@@ -246,9 +247,9 @@ class DashboardController extends Controller
     /**
      * Top 3 Mekanik berdasarkan rata-rata rating, jumlah servis selesai, dan jumlah ulasan.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, User>
+     * @return Collection<int, User>
      */
-    private function topMechanics(int $limit = 3): \Illuminate\Database\Eloquent\Collection
+    private function topMechanics(int $limit = 3): Collection
     {
         return User::query()
             ->where('role', User::ROLE_MECHANIC)

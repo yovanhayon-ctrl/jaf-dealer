@@ -17,7 +17,8 @@
 
         <div class="row justify-content-center">
             <div class="col-lg-7">
-                <h1 class="h3 mb-1">{{ $testimonial ? 'Ubah Ulasan' : 'Beri Ulasan' }}</h1>
+                <p class="home-kicker mb-1">Ulasan Pelanggan</p>
+                <h1 class="home-section-display mb-1">{{ $testimonial ? 'Ubah Ulasan' : 'Beri Ulasan' }}</h1>
                 <p class="text-muted mb-4">Pembelian <span class="fw-semibold">{{ $carTitle }}</span> · {{ $purchaseRequest->paymentMethodLabel() }}</p>
 
                 @if ($testimonial?->status === \App\Models\Testimonial::STATUS_REJECTED && $testimonial->admin_note)
@@ -33,7 +34,7 @@
                             @method('PUT')
 
                             <fieldset class="mb-3">
-                                <legend class="form-label fs-6 mb-2">Rating<span class="text-danger ms-1" aria-hidden="true">*</span></legend>
+                                <legend class="form-label mb-2">Rating<span class="text-danger ms-1" aria-hidden="true">*</span></legend>
                                 <div class="d-flex flex-wrap gap-2 rating-input">
                                     @for ($i = \App\Models\Testimonial::MAX_RATING; $i >= \App\Models\Testimonial::MIN_RATING; $i--)
                                         <input type="radio" class="btn-check" name="rating" id="rating-{{ $i }}" value="{{ $i }}"

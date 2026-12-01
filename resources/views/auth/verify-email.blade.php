@@ -14,7 +14,7 @@
         </p>
     </div>
 
-    <div class="alert alert-light border small text-muted mb-4">
+    <div class="auth-info-box small mb-4">
         Silakan buka kotak masuk (atau folder <em>Spam</em>) pada email Anda dan klik tautan verifikasi untuk mulai mengajukan pembelian, booking test drive, atau booking servis bengkel.
     </div>
 

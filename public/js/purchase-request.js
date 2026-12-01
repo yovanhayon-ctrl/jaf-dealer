@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var price = BigInt(form.getAttribute('data-price'));
     var colorSelect = form.querySelector('#color');
     var purchasePriceEl = document.getElementById('purchaseCarPrice');
+    var purchaseOldPriceEl = document.getElementById('purchaseOldPrice');
     var purchaseThumbEl = document.getElementById('purchaseCarThumb');
     var creditFields = form.querySelector('[data-credit-fields]');
     var dpInput = form.querySelector('[data-purchase-dp]');
@@ -34,6 +35,12 @@ document.addEventListener('DOMContentLoaded', function () {
         price = basePrice + extraPrice;
         form.setAttribute('data-price', price.toString());
 
+        if (purchaseOldPriceEl) {
+            var baseRawPrice = BigInt(purchaseOldPriceEl.getAttribute('data-base-raw-price') || '0');
+            if (baseRawPrice > 0n) {
+                purchaseOldPriceEl.textContent = rupiah(baseRawPrice + extraPrice);
+            }
+        }
         if (purchasePriceEl) {
             purchasePriceEl.textContent = rupiah(price);
         }
@@ -109,4 +116,75 @@ document.addEventListener('DOMContentLoaded', function () {
     dpInput.addEventListener('input', render);
     tenorSelect.addEventListener('change', render);
     render();
+
+    var addressInput = form.querySelector('[data-purchase-address]');
+    if (addressInput) {
+        var addressGroup = addressInput.closest('.mb-3');
+        var helpText = addressGroup ? addressGroup.querySelector('.form-text') : null;
+        var feedback = addressGroup ? addressGroup.querySelector('.invalid-feedback') : null;
+        if (!feedback && addressGroup) {
+            feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback';
+            addressGroup.appendChild(feedback);
+        }
+
+        var addressErrorMessage = function (raw) {
+            var val = (raw || '').trim();
+            if (val === '') {
+                return 'Alamat lengkap wajib diisi.';
+            }
+            if (val.length < 10) {
+                return 'Alamat terlalu pendek, tuliskan alamat lengkap (minimal 10 karakter).';
+            }
+            if (!/^[\p{L}\p{N}\s.,\-\/()#'’]+$/u.test(val) || /([^\s])\1{4,}/u.test(val) || /\d{6,}/.test(val)) {
+                return 'Alamat lengkap tidak valid. Cantumkan nama jalan/komplek dan kota dengan benar, bukan hanya angka atau huruf acak.';
+            }
+            var letters = val.match(/\p{L}/gu) || [];
+            var words = val.match(/\p{L}{2,}/gu) || [];
+            var uniqueLetters = new Set(letters.map(function (c) { return c.toLowerCase(); }));
+            if (letters.length < 6 || words.length < 2 || uniqueLetters.size < 4) {
+                return 'Alamat lengkap tidak valid. Cantumkan nama jalan/komplek dan kota dengan benar, bukan hanya angka atau huruf acak.';
+            }
+            return '';
+        };
+
+        var syncAddressValidity = function (forceShow) {
+            var msg = addressErrorMessage(addressInput.value);
+            if (!forceShow && msg === '') {
+                addressInput.classList.remove('is-invalid');
+                if (feedback) feedback.textContent = '';
+                if (helpText) helpText.classList.remove('d-none');
+                return true;
+            }
+            if (msg !== '' && (forceShow || addressInput.dataset.touched === '1')) {
+                addressInput.classList.add('is-invalid');
+                if (feedback) feedback.textContent = msg;
+                if (helpText) helpText.classList.add('d-none');
+                return false;
+            }
+            addressInput.classList.remove('is-invalid');
+            if (helpText) helpText.classList.remove('d-none');
+            return true;
+        };
+
+        addressInput.addEventListener('blur', function () {
+            addressInput.dataset.touched = '1';
+            syncAddressValidity(true);
+        });
+
+        addressInput.addEventListener('input', function () {
+            if (addressInput.dataset.touched === '1' || addressInput.classList.contains('is-invalid')) {
+                syncAddressValidity(false);
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            addressInput.dataset.touched = '1';
+            if (!syncAddressValidity(true)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                addressInput.focus();
+            }
+        });
+    }
 });

@@ -60,7 +60,7 @@ class CarCatalogTest extends TestCase
         $this->car('Toyota', 'MPV', 'Rush', ['is_active' => false]);
 
         $response = $this->catalog()
-            ->assertSee('<h1 class="h3 mb-1">Mobil</h1>', false)
+            ->assertSee('<h1 class="home-section-display mb-1">Mobil</h1>', false)
             ->assertSee('1</span> mobil ditemukan', false)
             ->assertSee('Avanza 2025')
             ->assertDontSee('Rush');

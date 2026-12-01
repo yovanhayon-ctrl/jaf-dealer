@@ -121,6 +121,9 @@ class ProfileTest extends TestCase
     {
         return [
             'nama kosong' => [['name' => '  '], 'name'],
+            'nama terlalu pendek' => [['name' => 'A'], 'name'],
+            'nama hanya angka' => [['name' => '1234567'], 'name'],
+            'nama hanya simbol' => [['name' => '.....'], 'name'],
             'nama terlalu panjang' => [['name' => str_repeat('a', 101)], 'name'],
             'email tidak valid' => [['email' => 'bukan-email'], 'email'],
             'nomor tidak valid' => [['phone' => '021555'], 'phone'],

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Actions\BookService;
 use App\Http\Requests\Concerns\NormalizesDigits;
 use App\Http\Requests\Concerns\NormalizesPhone;
+use App\Http\Requests\Concerns\ValidatesHumanText;
 use App\Models\Car;
 use App\Models\Service;
 use App\Models\ServiceBooking;
@@ -67,7 +68,7 @@ class ServiceBookingRequest extends FormRequest
     {
         return [
             'service_id' => ['required', 'integer', 'exists:services,id'],
-            'vehicle_model' => ['required', 'string', 'max:100'],
+            'vehicle_model' => ['required', 'string', 'min:2', 'max:100', ValidatesHumanText::vehicleModelClosure()],
             'plate_number' => ['required', 'string', 'max:15', 'regex:'.ServiceBooking::PLATE_REGEX],
             'vehicle_year' => ['nullable', 'integer', 'min:'.self::MIN_VEHICLE_YEAR, 'max:'.(today()->year + 1)],
             'mileage' => ['nullable', 'integer', 'min:0', 'max:'.self::MAX_MILEAGE],

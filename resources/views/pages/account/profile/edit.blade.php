@@ -33,7 +33,7 @@
                             <x-form.input name="phone" data-number="phone" type="tel" label="Nomor WhatsApp" :value="$user->phone" required inputmode="tel" autocomplete="tel"
                                           help="Format 08xx. Otomatis terisi saat booking test drive, servis, dan pengajuan." />
 
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-accent">
                                 <i class="bi bi-check-lg"></i>Simpan Data Diri
                             </button>
                         </form>
@@ -60,7 +60,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-outline-primary">
+                            <button type="submit" class="btn btn-outline-surface">
                                 <i class="bi bi-key"></i>Ganti Kata Sandi
                             </button>
                         </form>

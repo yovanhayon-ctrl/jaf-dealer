@@ -34,7 +34,8 @@
     <div class="container py-4">
         @include('partials.public-breadcrumb', ['items' => [['label' => 'Simulasi Kredit']]])
 
-        <h1 class="h3 mb-1">Simulasi Kredit</h1>
+        <p class="home-kicker mb-1">Kalkulator Pembiayaan</p>
+        <h1 class="home-section-display mb-1">Simulasi Kredit</h1>
         <p class="text-muted mb-4">Perkiraan cicilan dengan bunga flat. Pilih mobil atau isi harga, lalu atur uang muka dan tenor.</p>
 
         @if ($unknownCar)
@@ -46,8 +47,9 @@
 
         <div class="row g-4">
             <div class="col-lg-5">
-                <div class="card">
-                    <div class="card-body p-3 p-lg-4">
+                <div class="credit-form-sticky">
+                    <div class="card credit-card">
+                        <div class="card-body p-3 p-lg-4">
                         <form method="GET" action="{{ route('credit.index') }}" id="creditForm" novalidate
                               data-credit-form
                               data-rates='@json($rates)'
@@ -95,7 +97,7 @@
                                           :help="'Minimal '.config('credit.dp_min').'%, maksimal '.config('credit.dp_max').'% dari harga. Kosongkan untuk DP minimal.'" />
                             <div class="d-flex flex-wrap gap-2 mb-3 mt-n2 d-none" data-credit-dp-shortcuts>
                                 @foreach ([20, 30, 50] as $share)
-                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-dp-percent="{{ $share }}">DP {{ $share }}%</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill credit-dp-pill" data-dp-percent="{{ $share }}">DP {{ $share }}%</button>
                                 @endforeach
                             </div>
 
@@ -122,16 +124,17 @@
                     Bunga flat per tahun; cicilan dibulatkan ke atas per Rp {{ number_format(config('credit.rounding'), 0, ',', '.') }}.
                     Nilai akhir mengikuti persetujuan leasing.
                 </p>
+                </div>
             </div>
 
             <div class="col-lg-7">
-                <div @class(['card', 'd-none' => $result !== null]) data-credit-empty>
+                <div @class(['card credit-card', 'd-none' => $result !== null]) data-credit-empty>
                     <x-empty-state icon="bi-calculator" title="Belum ada simulasi"
                                    message="Pilih mobil atau isi harga, lalu tekan Hitung Cicilan." />
                 </div>
 
                 <div @class(['d-none' => $result === null]) data-credit-result>
-                    <div class="card mb-4">
+                    <div class="card credit-card credit-result-card mb-4">
                         <div class="card-body p-4">
                             <p class="small text-muted text-uppercase fw-semibold mb-1">Cicilan per bulan</p>
                             <p class="display-6 fw-bold text-accent mb-1" data-out="monthly_installment">{{ $result ? $rupiah($result['monthly_installment']) : '' }}</p>
@@ -198,7 +201,7 @@
                         </div>
                     </div>
 
-                    <div class="card">
+                    <div class="card credit-card credit-table-card">
                         <div class="card-header bg-transparent border-0 pt-3 px-3">
                             <h2 class="h6 mb-0">Perbandingan Tenor (DP sama)</h2>
                         </div>

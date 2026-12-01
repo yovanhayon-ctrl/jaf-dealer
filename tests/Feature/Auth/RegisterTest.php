@@ -74,6 +74,16 @@ class RegisterTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_nama_tidak_boleh_hanya_angka_simbol_atau_terlalu_pendek(): void
+    {
+        foreach (['1234567', '.....', 'A', 'aaaaaa'] as $badName) {
+            $this->post('/register', $this->validData(['name' => $badName]))
+                ->assertSessionHasErrors('name');
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
     public function test_email_tidak_boleh_duplikat(): void
     {
         User::factory()->create(['email' => 'budi@example.com']);

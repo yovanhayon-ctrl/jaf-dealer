@@ -96,7 +96,11 @@
 
             @if ($booking->status === \App\Models\ServiceBooking::STATUS_CONFIRMED && $booking->preferred_date->isAfter(today()))
                 <div class="alert alert-info small">
-                    <i class="bi bi-info-circle me-1"></i>Status <strong>Dikerjakan</strong> baru bisa dipilih pada tanggal jadwal servis.
+                    <i class="bi bi-info-circle me-1"></i>Status <strong>Dikerjakan</strong> baru bisa dipilih pada tanggal jadwal servis (mulai 1 jam sebelum jadwal {{ $booking->timeLabel() }} WIB).
+                </div>
+            @elseif ($booking->status === \App\Models\ServiceBooking::STATUS_CONFIRMED && ! $booking->canBeStarted() && ($earliest = $booking->earliestStartAt()))
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle me-1"></i>Status <strong>Dikerjakan</strong> baru bisa dipilih mulai pukul <strong>{{ $earliest->format('H:i') }} WIB</strong> (1 jam sebelum jadwal {{ $booking->timeLabel() }} WIB).
                 </div>
             @endif
         </div>

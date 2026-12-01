@@ -97,6 +97,10 @@
                 <div class="alert alert-warning small">
                     <i class="bi bi-exclamation-triangle me-1"></i>Unit mobil bekas ini sudah terjual (stok 0). Test drive tidak bisa dikonfirmasi; batalkan dengan catatan untuk customer.
                 </div>
+            @elseif ($testDrive->status === \App\Models\TestDrive::STATUS_CONFIRMED && ! $testDrive->hasReachedStartWindow() && ($earliest = $testDrive->earliestStartAt()))
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle me-1"></i>Status <strong>Selesai</strong> baru bisa dipilih pada hari jadwal mulai pukul <strong>{{ $earliest->format('H:i') }} WIB</strong> (1 jam sebelum jadwal {{ $testDrive->timeLabel() }} WIB).
+                </div>
             @endif
         </div>
 

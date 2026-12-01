@@ -58,6 +58,13 @@ class ScheduleFollowUpTest extends TestCase
         $this->assertNotContains('no_show', $pendingPast->allowedTransitions());
         $this->assertContains('no_show', $confirmedToday->allowedTransitions());
 
+        // Pada hari jadwal tetapi sebelum jam jadwal tiba (09:30 WIB untuk jadwal 10:00 WIB): belum boleh Tidak datang.
+        $this->travelTo(Carbon::parse('2026-10-15 09:30:00', 'Asia/Jakarta'));
+        $this->assertNotContains('no_show', $confirmedToday->allowedTransitions());
+        $this->actingAs($this->admin)->patch(route('admin.test-drives.update-status', $confirmedToday), ['status' => 'no_show'])
+            ->assertSessionHasErrors('status');
+
+        $this->travelTo(Carbon::parse('2026-10-15 10:00:00', 'Asia/Jakarta'));
         $this->actingAs($this->admin)->patch(route('admin.test-drives.update-status', $future), ['status' => 'no_show'])
             ->assertSessionHasErrors('status');
         $this->assertSame('confirmed', $future->fresh()->status);

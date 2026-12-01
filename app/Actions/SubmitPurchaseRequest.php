@@ -70,7 +70,7 @@ class SubmitPurchaseRequest
 
         $color = $data['color'] ?? null;
         if ($color && ! $car->isColorInStock($color)) {
-            return ['color' => "Stok untuk warna \"{$color}\" sedang habis. Silakan pilih warna lain."];
+            return ['color' => "Stok untuk warna \"{$color}\" sedang habis atau tidak tersedia. Silakan pilih warna lain."];
         }
 
         if ($existing = $this->activeRequest($user, $car)) {

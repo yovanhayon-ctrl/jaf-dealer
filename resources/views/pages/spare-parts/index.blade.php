@@ -5,21 +5,22 @@
 
 @section('content')
     <div class="container py-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
             <div>
-                <h1 class="h3 mb-1">Spare Part</h1>
+                <p class="home-kicker mb-1">Katalog Genuine Parts</p>
+                <h1 class="home-section-display mb-1">Spare Part</h1>
                 <p class="text-muted small mb-0" role="status">
                     <span class="fw-semibold">{{ number_format($spareParts->total(), 0, ',', '.') }}</span> suku cadang ditemukan
                 </p>
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-primary btn-sm d-lg-none" type="button"
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button"
                         data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas" aria-controls="filterOffcanvas">
                     <i class="bi bi-funnel"></i>Filter
                 </button>
 
-                {{-- Pilihan urutan: otomatis terkirim lewat public/js/app.js; tombol Urutkan untuk tanpa JS. --}}
+                {{-- Pilihan urutan: otomatis terkirim lewat public/js/app.js; tombol submit disembunyikan secara visual. --}}
                 <form method="GET" action="{{ route('spare-parts.index') }}" class="d-flex align-items-center gap-2">
                     @foreach ($sortQuery as $name => $value)
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
@@ -30,7 +31,7 @@
                             <option value="{{ $value }}" @selected(($filters['urut'] ?? 'terbaru') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Urutkan</button>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm visually-hidden">Urutkan</button>
                 </form>
             </div>
         </div>
@@ -63,7 +64,7 @@
                         <x-empty-state icon="bi-search" title="Suku cadang tidak ditemukan"
                                        message="Coba ubah kata kunci atau kurangi filter.">
                             @if ($hasFilters || $spareParts->currentPage() > 1)
-                                <a href="{{ route('spare-parts.index') }}" class="btn btn-primary btn-sm">Reset filter</a>
+                                <a href="{{ route('spare-parts.index') }}" class="btn btn-accent btn-sm">Reset filter</a>
                             @endif
                         </x-empty-state>
                     </div>

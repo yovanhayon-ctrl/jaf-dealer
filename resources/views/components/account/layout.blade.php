@@ -61,9 +61,10 @@
         <div class="col-lg-9 min-w-0">
             <div class="account-page-head">
                 <div>
-                    <h1 class="h3 mb-0">{{ $title }}</h1>
+                    <p class="home-kicker mb-1">Akun Pelanggan</p>
+                    <h1 class="home-section-display mb-0">{{ $title }}</h1>
                     @if ($summary)
-                        <p class="small text-muted mb-0">{{ $summary }}</p>
+                        <p class="small text-muted mb-0 mt-1">{{ $summary }}</p>
                     @endif
                 </div>
                 @isset($actions)

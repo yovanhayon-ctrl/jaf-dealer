@@ -441,12 +441,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Update harga mobil dan ringkasan cicilan jika ada biaya cat khusus (Option B)
             var carPriceDisplay = document.getElementById('carPriceDisplay');
+            var carOldPriceDisplay = document.getElementById('carOldPriceDisplay');
             var creditSummaryPrice = document.getElementById('creditSummaryPrice');
             var creditSummaryMinDp = document.getElementById('creditSummaryMinDp');
             var creditSummaryTable = document.getElementById('creditSummaryTable');
             var extraPriceAttr = btn.getAttribute('data-extra-price');
             var extraPrice = extraPriceAttr !== null && extraPriceAttr !== '' ? parseInt(extraPriceAttr, 10) : 0;
             var formatter = new Intl.NumberFormat('id-ID');
+
+            if (carOldPriceDisplay) {
+                var baseRawPrice = parseInt(carOldPriceDisplay.getAttribute('data-base-raw-price') || '0', 10);
+                if (baseRawPrice > 0) {
+                    carOldPriceDisplay.textContent = 'Rp ' + formatter.format(baseRawPrice + extraPrice);
+                }
+            }
 
             if (carPriceDisplay) {
                 var basePrice = parseInt(carPriceDisplay.getAttribute('data-base-price') || '0', 10);
@@ -458,7 +466,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         creditSummaryPrice.textContent = 'Rp ' + formatter.format(adjustedPrice);
                     }
                     var dpMinPercent = creditSummaryTable ? parseInt(creditSummaryTable.getAttribute('data-dp-min') || '20', 10) : 20;
-                    var minDp = Math.floor(adjustedPrice * (dpMinPercent / 100));
+                    var minDp = Math.floor((adjustedPrice * dpMinPercent + 99) / 100);
                     if (creditSummaryMinDp) {
                         creditSummaryMinDp.textContent = 'Rp ' + formatter.format(minDp);
                     }
@@ -526,5 +534,313 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         });
+    }
+
+    // Showcase 360° Interactive Drag-to-Spin Viewer di Hero Beranda.
+    document.querySelectorAll('[data-showcase-360]').forEach(function (stage) {
+        var imgEl = stage.querySelector('.hero-showcase-frame');
+        var rawFrames = stage.getAttribute('data-frames');
+
+        if (!imgEl || !rawFrames) {
+            return;
+        }
+
+        var frames = [];
+        try {
+            frames = JSON.parse(rawFrames);
+        } catch (e) {
+            return;
+        }
+
+        if (!Array.isArray(frames) || frames.length < 2) {
+            return;
+        }
+
+        var currentFrame = 0;
+        var isDragging = false;
+        var startX = 0;
+        var hasInteracted = false;
+        var pxPerFrame = 8;
+        var preloadedImages = [];
+
+        function setFrame(index) {
+            var total = frames.length;
+            currentFrame = ((index % total) + total) % total;
+            if (imgEl.getAttribute('src') !== frames[currentFrame]) {
+                imgEl.setAttribute('src', frames[currentFrame]);
+            }
+        }
+
+        function preloadFrames() {
+            frames.forEach(function (src, idx) {
+                if (idx === 0) {
+                    return;
+                }
+                var preImg = new Image();
+                preImg.decoding = 'async';
+                preImg.src = src;
+                preloadedImages.push(preImg);
+            });
+        }
+
+        if (document.readyState === 'complete') {
+            preloadFrames();
+        } else {
+            window.addEventListener('load', preloadFrames, { once: true });
+        }
+
+        stage.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) {
+                return;
+            }
+            isDragging = true;
+            startX = e.clientX;
+            stage.classList.add('is-dragging');
+
+            if (!hasInteracted) {
+                hasInteracted = true;
+                stage.classList.add('is-interacted');
+            }
+        });
+
+        window.addEventListener('pointermove', function (e) {
+            if (!isDragging) {
+                return;
+            }
+            var dx = e.clientX - startX;
+            var step = Math.trunc(dx / pxPerFrame);
+            if (step !== 0) {
+                setFrame(currentFrame + step);
+                startX += step * pxPerFrame;
+            }
+        });
+
+        function stopDragging() {
+            if (!isDragging) {
+                return;
+            }
+            isDragging = false;
+            stage.classList.remove('is-dragging');
+        }
+
+        window.addEventListener('pointerup', stopDragging);
+        window.addEventListener('pointercancel', stopDragging);
+    });
+
+    // Navigasi tombol < > & Infinite Loop Auto-Slide Carousel pada seksi Mobil Terbaru di Beranda.
+    var beastTrack = document.querySelector('[data-beast-track]');
+    var beastPrev = document.querySelector('[data-beast-prev]');
+    var beastNext = document.querySelector('[data-beast-next]');
+
+    if (beastTrack) {
+        var originalCols = Array.prototype.slice.call(beastTrack.querySelectorAll('.home-beast-col'));
+        var hasClones = false;
+
+        if (originalCols.length > 1) {
+            originalCols.forEach(function (col) {
+                var clone = col.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('a, button, input, select, textarea').forEach(function (el) {
+                    el.setAttribute('tabindex', '-1');
+                });
+                beastTrack.appendChild(clone);
+            });
+            hasClones = true;
+        }
+
+        function getHalfWidth() {
+            return hasClones ? beastTrack.scrollWidth / 2 : 0;
+        }
+
+        var isHovering = false;
+        var isFocusing = false;
+        var isTouching = false;
+        var manualPauseUntil = 0;
+
+        function scrollBeast(direction) {
+            var firstCol = beastTrack.querySelector('.home-beast-col');
+            var step = firstCol ? firstCol.getBoundingClientRect().width + 24 : 360;
+            var halfWidth = getHalfWidth();
+
+            manualPauseUntil = performance.now() + 900;
+
+            if (halfWidth > 0) {
+                if (direction < 0 && beastTrack.scrollLeft <= 2) {
+                    beastTrack.scrollLeft += halfWidth;
+                } else if (direction > 0 && beastTrack.scrollLeft >= halfWidth) {
+                    beastTrack.scrollLeft -= halfWidth;
+                }
+            }
+
+            beastTrack.scrollBy({ left: direction * step, behavior: 'smooth' });
+        }
+
+        if (beastPrev) {
+            beastPrev.addEventListener('click', function () {
+                scrollBeast(-1);
+            });
+        }
+
+        if (beastNext) {
+            beastNext.addEventListener('click', function () {
+                scrollBeast(1);
+            });
+        }
+
+        beastTrack.addEventListener('mouseenter', function () {
+            isHovering = true;
+        });
+
+        beastTrack.addEventListener('mouseleave', function () {
+            isHovering = false;
+        });
+
+        beastTrack.addEventListener('focusin', function () {
+            isFocusing = true;
+        });
+
+        beastTrack.addEventListener('focusout', function () {
+            isFocusing = false;
+        });
+
+        beastTrack.addEventListener('touchstart', function () {
+            isTouching = true;
+        }, { passive: true });
+
+        beastTrack.addEventListener('touchend', function () {
+            isTouching = false;
+            manualPauseUntil = performance.now() + 900;
+        }, { passive: true });
+
+        beastTrack.addEventListener('touchcancel', function () {
+            isTouching = false;
+        }, { passive: true });
+
+        var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (hasClones && !prefersReducedMotion) {
+            var lastTime = null;
+            var scrollAccum = 0;
+            var speedPxPerSec = 42;
+
+            function tick(now) {
+                if (lastTime === null) {
+                    lastTime = now;
+                }
+
+                var dt = Math.min((now - lastTime) / 1000, 0.1);
+                lastTime = now;
+
+                if (!isHovering && !isFocusing && !isTouching && now >= manualPauseUntil) {
+                    scrollAccum += speedPxPerSec * dt;
+                    if (scrollAccum >= 1) {
+                        var px = Math.floor(scrollAccum);
+                        beastTrack.scrollLeft += px;
+                        scrollAccum -= px;
+
+                        var halfWidth = getHalfWidth();
+                        if (halfWidth > 0 && beastTrack.scrollLeft >= halfWidth) {
+                            beastTrack.scrollLeft -= halfWidth;
+                        }
+                    }
+                }
+
+                window.requestAnimationFrame(tick);
+            }
+
+            window.requestAnimationFrame(tick);
+        }
+    }
+
+    // 3D Perspective Coverflow Circular Carousel (GPU position: absolute + transform, 0% flicker).
+    var coverflowTrack = document.querySelector('[data-showcase-coverflow]');
+
+    if (coverflowTrack) {
+        var coverflowItems = Array.prototype.slice.call(coverflowTrack.querySelectorAll('[data-showcase-item]'));
+        var totalCoverflow = coverflowItems.length;
+        var activeCoverflowIdx = 0;
+        var crossingTimer = null;
+
+        if (totalCoverflow < 3) {
+            return;
+        }
+
+        function applyCoverflowState(nextActiveIdx) {
+            if (totalCoverflow < 2) {
+                return;
+            }
+
+            var prevActiveIdx = activeCoverflowIdx;
+            activeCoverflowIdx = ((nextActiveIdx % totalCoverflow) + totalCoverflow) % totalCoverflow;
+
+            var prevSlotIdx = (activeCoverflowIdx - 1 + totalCoverflow) % totalCoverflow;
+            var nextSlotIdx = (activeCoverflowIdx + 1) % totalCoverflow;
+
+            if (crossingTimer) {
+                window.clearTimeout(crossingTimer);
+                crossingTimer = null;
+            }
+
+            coverflowItems.forEach(function (item, idx) {
+                var wasPrev = item.classList.contains('is-prev');
+                var wasNext = item.classList.contains('is-next');
+
+                item.classList.remove('is-active', 'is-prev', 'is-next', 'is-hidden', 'is-crossing');
+
+                if (idx === activeCoverflowIdx) {
+                    item.classList.add('is-active');
+                } else if (idx === nextSlotIdx) {
+                    item.classList.add('is-next');
+                    if (wasPrev && prevActiveIdx !== activeCoverflowIdx) {
+                        item.classList.add('is-crossing');
+                    }
+                } else if (totalCoverflow > 2 && idx === prevSlotIdx) {
+                    item.classList.add('is-prev');
+                    if (wasNext && prevActiveIdx !== activeCoverflowIdx) {
+                        item.classList.add('is-crossing');
+                    }
+                } else {
+                    item.classList.add('is-hidden');
+                }
+            });
+
+            crossingTimer = window.setTimeout(function () {
+                coverflowItems.forEach(function (item) {
+                    item.classList.remove('is-crossing');
+                });
+            }, 560);
+        }
+
+        coverflowItems.forEach(function (item, idx) {
+            item.addEventListener('click', function (event) {
+                if (!item.classList.contains('is-prev') && !item.classList.contains('is-next')) {
+                    return;
+                }
+                if (event.target && event.target.closest('a, button')) {
+                    return;
+                }
+                applyCoverflowState(idx);
+            });
+        });
+
+        // Dukungan swipe horizontal halus di mobile (< 992px).
+        if (totalCoverflow > 1) {
+            var touchStartX = 0;
+            coverflowTrack.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+
+            coverflowTrack.addEventListener('touchend', function (e) {
+                if (!e.changedTouches || !e.changedTouches.length) {
+                    return;
+                }
+                var dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 40) {
+                    applyCoverflowState(dx < 0 ? activeCoverflowIdx + 1 : activeCoverflowIdx - 1);
+                }
+            }, { passive: true });
+        }
     }
 });
